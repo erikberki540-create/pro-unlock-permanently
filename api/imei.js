@@ -1,5 +1,7 @@
+
 function isValidImei(value) {
   if (!/^\d{15}$/.test(value)) return false;
+
   let sum = 0;
   for (let i = 0; i < 15; i++) {
     let n = Number(value[i]);
@@ -22,13 +24,14 @@ export default async function handler(req, res) {
   }
 
   const imei = String(req.body?.imei ?? "").replace(/\s+/g, "");
+
   if (!isValidImei(imei)) {
     return res.status(400).json({ error: "Zadajte platné 15-miestne IMEI." });
   }
 
   const key = process.env.IMEICHECK_API_KEY;
   if (!key) {
-    return res.status(503).json({ error: "IMEI služba ešte nie je aktivovaná." });
+    return res.status(503).json({ error: "API kľúč nie je nastavený." });
   }
 
   try {
@@ -37,23 +40,38 @@ export default async function handler(req, res) {
     url.searchParams.set("imei", imei);
     url.searchParams.set("format", "json");
 
-    const upstream = await fetch(url, { method: "GET" });
-    const data = await upstream.json().catch(() => ({}));
+    const upstream = await fetch(url);
+    const raw = await upstream.text();
 
-    if (!upstream.ok || data.status !== "succes" || !data.object) {
+    let data;
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      return res.status(502).json({
+        error: "IMEICheck vrátil neplatnú odpoveď."
+      });
+    }
+
+    const status = String(data.status ?? "").toLowerCase();
+    const object = data.object ?? data.data ?? {};
+
+    if (!upstream.ok || !["succes", "success"].includes(status) || !object) {
       return res.status(422).json({
-        error: "Pre toto zariadenie sa nepodarilo nájsť údaje. Skontrolujte IMEI alebo skúste neskôr."
+        error: "IMEICheck nevrátil údaje.",
+        providerStatus: status || "bez stavu"
       });
     }
 
     return res.status(200).json({
       imei,
-      brand: data.object.brand ?? "",
-      model: data.object.model ?? "",
-      name: data.object.name ?? "",
+      brand: object.brand ?? object.brand_name ?? "",
+      model: object.model ?? "",
+      name: object.name ?? object.model_name ?? "",
       source: "imeicheck.com"
     });
   } catch {
-    return res.status(502).json({ error: "Poskytovateľ IMEI služby je momentálne nedostupný." });
+    return res.status(502).json({
+      error: "IMEICheck je momentálne nedostupný."
+    });
   }
 }
