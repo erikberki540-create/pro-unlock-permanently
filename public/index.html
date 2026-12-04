@@ -191,7 +191,7 @@
     <section class="public-section" id="service-list">
       <h2>Service List</h2>
       <div class="public-grid" aria-label="Service categories">
-        <a class="service-list-link" href="/imei-service.html" id="openPublicImeiCatalog">IMEI Service</a>
+        <a class="service-list-link" href="#publicImeiCatalog" id="openPublicImeiCatalog">IMEI Service</a>
         <a class="service-list-link" href="#authArea">Server Service</a>
         <a class="service-list-link" href="#authArea">Remote Service</a>
         <a class="service-list-link" href="#authArea">Service By Group</a>
@@ -513,6 +513,11 @@
     publicImeiCatalog.scrollIntoView({behavior:'smooth',block:'start'});
   };
 
+  document.querySelector('#openPublicImeiCatalog')?.addEventListener('click', (event) => {
+    event.preventDefault();
+    openPublicImeiCatalog('all');
+  });
+
   document.querySelector('#exploreBtn')?.addEventListener('click', () => { window.location.href = 'services.html'; });
   document.querySelector('#closePublicImeiCatalog')?.addEventListener('click', () => {
     publicImeiCatalog?.classList.add('hidden');
@@ -551,7 +556,7 @@
       if (category === 'login') {
         openAccountForService();
       } else if (category === 'imei') {
-        window.location.href = '/imei-service.html';
+        openPublicImeiCatalog('all');
       } else {
         window.location.href = `services.html?category=${encodeURIComponent(category)}`;
       }
@@ -803,5 +808,33 @@
     refreshSession().catch(error => say(error.message || 'Session refresh failed.', true));
   }
 </script>
+
+<style id="snowfall-styles">
+  #snowfall{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9999}
+  #snowfall .snowflake{position:absolute;top:-12px;color:#fff;opacity:.72;font-size:var(--size);text-shadow:0 0 7px rgba(255,255,255,.55);animation:snowfall-drop var(--duration) linear var(--delay) infinite;will-change:transform}
+  @keyframes snowfall-drop{0%{transform:translate3d(0,-5vh,0) rotate(0deg)}100%{transform:translate3d(var(--drift),110vh,0) rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){#snowfall{display:none}}
+</style>
+<div id="snowfall" aria-hidden="true"></div>
+<script id="snowfall-script">
+  (() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const layer = document.getElementById('snowfall');
+    if (!layer) return;
+    const count = 42;
+    for (let i = 0; i < count; i++) {
+      const flake = document.createElement('span');
+      flake.className = 'snowflake';
+      flake.textContent = '❄';
+      flake.style.left = (Math.random() * 100) + '%';
+      flake.style.setProperty('--size', (8 + Math.random() * 10) + 'px');
+      flake.style.setProperty('--duration', (9 + Math.random() * 13) + 's');
+      flake.style.setProperty('--delay', (-Math.random() * 22) + 's');
+      flake.style.setProperty('--drift', ((Math.random() * 100) - 50) + 'px');
+      layer.appendChild(flake);
+    }
+  })();
+</script>
+
 </body>
 </html>
