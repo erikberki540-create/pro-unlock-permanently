@@ -504,15 +504,37 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
   });
   document.querySelector('#menuLogoutBtn')?.addEventListener('click', () => document.querySelector('#logoutBtn').click());
   function showCustomerPage(pageId) {
+    const targetPage = document.getElementById(pageId);
+    if (!targetPage || !targetPage.classList.contains('customer-page')) return;
+    const accountArea = document.querySelector('#accountArea');
+    accountArea?.classList.remove('hidden');
     document.querySelectorAll('.customer-page').forEach(page => page.classList.add('hidden'));
     document.querySelectorAll('.portal-nav [data-page]').forEach(item => item.classList.toggle('active', item.dataset.page === pageId));
-    document.getElementById(pageId)?.classList.remove('hidden');
+    targetPage.classList.remove('hidden');
     accountDropdown?.classList.remove('open');
     accountMenuToggle?.setAttribute('aria-expanded', 'false');
-    document.querySelector('#accountArea')?.scrollIntoView({behavior:'smooth', block:'start'});
-    if (pageId === 'historyPage') loadCustomerOrders();
+    if (pageId === 'historyPage') {
+      loadCustomerOrders().catch(error => {
+        const output = document.querySelector('#customerOrders');
+        if (output) output.innerHTML = '<tr><td colspan="6">Could not load orders. Please refresh and try again.</td></tr>';
+        console.error('Order History load failed:', error);
+      });
+    }
+    accountArea?.scrollIntoView({behavior:'smooth', block:'start'});
   }
-  // Support direct links such as /#historyPage as well as clicks in the account menu.
+
+  // One delegated handler covers menu links and portal buttons, even if the menu is re-rendered.
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('#accountDropdown [data-account-page]');
+    const button = event.target.closest?.('.portal-nav [data-page], .dashboard-overview [data-page]');
+    const pageId = link?.dataset.accountPage || button?.dataset.page;
+    if (!pageId) return;
+    event.preventDefault();
+    event.stopPropagation();
+    showCustomerPage(pageId);
+    if (window.location.hash !== '#' + pageId) history.replaceState(null, '', '#' + pageId);
+  }, true);
+
   function openPageFromHash() {
     const pageId = window.location.hash.slice(1);
     const page = document.getElementById(pageId);
@@ -520,13 +542,6 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
   }
   window.addEventListener('hashchange', openPageFromHash);
   if (window.location.hash) openPageFromHash();
-
-  document.querySelectorAll('#accountDropdown [data-account-page]').forEach(link => {
-    link.addEventListener('click', (event) => {
-      event.preventDefault();
-      showCustomerPage(link.dataset.accountPage);
-    });
-  });
   document.querySelector('#openPasswordReset')?.addEventListener('click', () => {
     showCustomerPage('dashboardPage');
     openAuthModal('login');
