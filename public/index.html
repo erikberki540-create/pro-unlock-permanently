@@ -853,6 +853,8 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
       payload.image_url = currentServiceImageUrl || null;
     }
 
+    if (!editingServiceId) payload.active = true;
+
     const result = editingServiceId
       ? await supabase.from('services').update(payload).eq('id', editingServiceId)
       : await supabase.from('services').insert(payload);
