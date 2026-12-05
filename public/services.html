@@ -19,7 +19,7 @@ a{color:inherit}.wrap{max-width:1320px;margin:auto;padding:0 22px 60px}.top{disp
 .delivery-pill,.status-pill{display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:6px 11px;border-radius:7px;font-size:11px;font-weight:900;letter-spacing:.08em}
 .delivery-pill{color:#ffbd65;background:#4a2d12;border:1px solid #a96927}
 .status-pill{color:#83e5a6;background:#153b29;border:1px solid #28794c}
-@media(max-width:520px){.service-stats{gap:7px}.service-stat{padding:11px 8px}.service-stat .detail-price{font-size:13px}.delivery-pill,.status-pill{font-size:9px;padding:5px 7px}}.notice{font-size:12px;color:#a9acc8;margin-top:12px}.empty{display:none;color:var(--muted);padding:30px;text-align:center}
+@media(max-width:520px){.service-stats{gap:7px}.service-stat{padding:11px 8px}.service-stat .detail-price{font-size:13px}.delivery-pill,.status-pill{font-size:9px;padding:5px 7px}}.notice{font-size:12px;color:#a9acc8;margin-top:12px}.notice a{color:#c99aff;font-weight:700;text-decoration:underline}.empty{display:none;color:var(--muted);padding:30px;text-align:center}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:180px 1fr}}
 @media(max-width:650px){.wrap{padding:0 14px 40px}.layout{grid-template-columns:1fr}.side{display:none}.grid{grid-template-columns:1fr}.hero{padding-top:30px}.top{padding:18px 0}.brand{font-size:17px}}
 .wrap{position:relative;z-index:1}#snowfall{z-index:0}
@@ -290,7 +290,8 @@ document.querySelector('#requestForm').addEventListener('submit', async event =>
     service_price: Number(selectedService?.price || 0),
     device_identifier: document.querySelector('#deviceId').value.trim(),
     device_model: document.querySelector('#model').value.trim() || null,
-    notes: document.querySelector('#notes').value.trim() || null
+    notes: document.querySelector('#notes').value.trim() || null,
+    status: 'pending'
   };
   if (!document.querySelector('#termsAccepted').checked) {
     message.textContent = 'Pred odoslaním musíš súhlasiť s Terms and Conditions.';
@@ -306,7 +307,7 @@ document.querySelector('#requestForm').addEventListener('submit', async event =>
     message.textContent = 'Objednávku sa nepodarilo uložiť: ' + error.message;
     return;
   }
-  message.textContent = 'Objednávka bola uložená do tvojho účtu. Stav objednávky môžeš sledovať v Order History.';
+  message.innerHTML = 'Objednávka bola úspešne uložená do tvojho účtu. Nájdeš ju v <a href="index.html#historyPage">Order History</a>.';
   document.querySelector('#requestForm').reset();
 });
 
