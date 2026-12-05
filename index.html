@@ -510,6 +510,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     accountDropdown?.classList.remove('open');
     accountMenuToggle?.setAttribute('aria-expanded', 'false');
     document.querySelector('#accountArea')?.scrollIntoView({behavior:'smooth', block:'start'});
+    if (pageId === 'historyPage') loadCustomerOrders();
   }
   document.querySelectorAll('#accountDropdown [data-account-page]').forEach(link => {
     link.addEventListener('click', (event) => {
