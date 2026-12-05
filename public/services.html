@@ -188,8 +188,8 @@ async function loadDatabaseServices() {
     .order('created_at', { ascending: false });
 
   if (error) {
+    // Keep the built-in catalogue usable even if the optional database list fails.
     console.error('Could not load database services:', error.message);
-    return;
   }
   for (const service of data || []) {
     if (cards.some(card => card.dataset.title === service.name)) continue;
