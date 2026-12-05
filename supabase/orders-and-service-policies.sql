@@ -55,7 +55,7 @@ drop policy if exists "pro_unlock_customer_insert_own_orders" on public.orders;
 create policy "pro_unlock_customer_insert_own_orders"
 on public.orders for insert
 to authenticated
-with check (user_id = auth.uid());
+with check (user_id = auth.uid() and status = 'pending');
 
 drop policy if exists "pro_unlock_customer_read_own_orders" on public.orders;
 create policy "pro_unlock_customer_read_own_orders"
