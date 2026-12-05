@@ -135,6 +135,37 @@
 .service-card,.imei-service-card,.tile{border-color:#46336a}.service-card:hover,.imei-service-card:hover{border-color:#a66bff;box-shadow:0 0 20px #853cff33}
 button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
 @media(max-width:760px){.hero-device{right:25px;top:auto;bottom:22px;transform:scale(.68) rotate(7deg);transform-origin:bottom right;opacity:.92}.hero-copy{max-width:100%;padding-bottom:210px}.hero{min-height:590px}}
+
+/* Christmas hero layout: preserve real HTML navigation and buttons */
+.holiday-hero{min-height:500px!important;padding:46px clamp(18px,4vw,60px)!important;display:flex;align-items:center;justify-content:center;text-align:center;background-image:radial-gradient(ellipse at 50% 50%,#35106b 0%,#100a28 48%,#070817 100%)!important;border-bottom:1px solid #6c3aa0}
+.holiday-hero:after{content:"";position:absolute;inset:auto 0 0;height:100px;background:linear-gradient(transparent,#070817);pointer-events:none;z-index:0}
+.holiday-hero .hero-copy{width:min(100%,650px);max-width:650px;padding:0 12px;z-index:3;text-align:center}
+.holiday-hero .hero-copy h1{font-size:clamp(38px,5.2vw,70px);text-shadow:0 4px 28px #8d36ff88}
+.holiday-hero .hero-copy h1 span{color:#bd78ff}
+.holiday-hero .hero-kicker{color:#f2e7ff}
+.holiday-hero .hero-copy p{margin:16px auto;max-width:520px}
+.holiday-hero .hero-crown{font-size:54px;line-height:1;color:#c68aff;text-shadow:0 0 24px #a34cff;margin-bottom:8px}
+.holiday-hero .hero-device{left:clamp(24px,7vw,105px);right:auto;top:52%;width:150px;height:300px;transform:translateY(-50%) rotate(-7deg);z-index:2}
+.holiday-hero .hero-tree{position:absolute;left:0;bottom:8px;width:clamp(150px,22vw,300px);height:94%;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;z-index:1;pointer-events:none;filter:drop-shadow(0 0 20px #8a42ff66)}
+.holiday-hero .hero-tree span{font-size:clamp(120px,18vw,245px);line-height:1}
+.holiday-hero .hero-tree small{position:absolute;left:36%;bottom:25%;font-size:25px;color:#ffe7a1;text-shadow:0 0 16px #fff}
+.holiday-hero .hero-sleigh{position:absolute;right:clamp(10px,4vw,65px);top:50%;transform:translateY(-45%);width:clamp(150px,22vw,290px);height:260px;z-index:2;pointer-events:none;filter:drop-shadow(0 0 22px #a64cff88)}
+.holiday-hero .sleigh-moon{position:absolute;right:28%;top:0;color:#d9c4ff;font-size:62px;text-shadow:0 0 30px #b58aff}
+.holiday-hero .sleigh-team{position:absolute;right:0;top:76px;font-size:clamp(28px,4vw,46px);white-space:nowrap;letter-spacing:-12px}
+.holiday-hero .sleigh-rider{position:absolute;left:14%;top:68px;font-size:48px}
+.holiday-hero .sleigh-base{position:absolute;left:8%;top:125px;font-size:86px;transform:scaleX(1.1)}
+.holiday-hero .sleigh-sparkles{position:absolute;left:0;bottom:18px;color:#f6d8ff;font-size:23px;letter-spacing:12px;text-shadow:0 0 15px #fff}
+@media(max-width:760px){
+ .holiday-hero{min-height:610px!important;align-items:flex-start;padding-top:34px!important}
+ .holiday-hero .hero-copy{padding:0 4px}
+ .holiday-hero .hero-copy h1{font-size:clamp(34px,9vw,54px)}
+ .holiday-hero .hero-device{left:18px;top:auto;bottom:12px;transform:scale(.58) rotate(-7deg);transform-origin:bottom left}
+ .holiday-hero .hero-tree{left:-22px;bottom:0;height:48%;width:45%}
+ .holiday-hero .hero-tree span{font-size:clamp(105px,32vw,170px)}
+ .holiday-hero .hero-sleigh{right:0;top:auto;bottom:8px;transform:scale(.62);transform-origin:bottom right}
+ .holiday-hero .hero-copy p{max-width:95%}
+}
+
 </style>
 </head>
 <body>
@@ -158,7 +189,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
       </div>
     </div><div class="header-actions"><button id="showLoginBtn" class="secondary" type="button">♟ &nbsp;Login</button><button id="showRegisterBtn" type="button">♟ &nbsp;Register</button></div>
   </header>
-  <section class="hero" id="home"><div class="hero-snow" aria-hidden="true"></div><div class="hero-device" aria-label="Decorative iPhone 17 Pro Max illustration"><span class="phone-camera"></span><span class="santa-hat"><i class="hat-pom"></i></span></div><div class="hero-copy"><h1>PRO UNLOCK<br><span>PERMANENTLY</span></h1><div class="hero-kicker">Fast &nbsp;•&nbsp; Safe &nbsp;•&nbsp; Professional</div><p>Professional device service portal. Explore our service categories, create an account and manage your authorized service requests in one place.</p><button class="cta" id="exploreBtn" type="button">Explore Services &nbsp;➜</button></div></section>
+  <section class="hero holiday-hero" id="home"><div class="hero-snow" aria-hidden="true"></div><div class="hero-tree" aria-hidden="true"><span>🎄</span><small>✦ ✧ ✦</small></div><div class="hero-device" aria-label="Decorative iPhone 17 Pro Max illustration"><span class="phone-camera"></span><span class="santa-hat"><i class="hat-pom"></i></span></div><div class="hero-copy"><div class="hero-crown" aria-hidden="true">♛</div><h1>PRO UNLOCK<br><span>PERMANENTLY</span></h1><div class="hero-kicker">Fast &nbsp;•&nbsp; Safe &nbsp;•&nbsp; Reliable</div><p>Unlock your device with our professional service portal. Explore available services and manage your authorized requests in one place.</p><button class="cta" id="exploreBtn" type="button">✦ &nbsp; View Services &nbsp;➜</button></div><div class="hero-sleigh" aria-hidden="true"><div class="sleigh-moon">☾</div><div class="sleigh-team"><span>🦌</span><span>🦌</span><span>🦌</span></div><div class="sleigh-rider">🎅</div><div class="sleigh-base">🛷</div><div class="sleigh-sparkles">✧ ✦ ✧</div></div></section>
   <section class="feature-strip"><div class="feature"><span class="symbol">ϟ</span><div><b>Fast Service</b><small>Clear service process</small></div></div><div class="feature"><span class="symbol">⬡</span><div><b>Secure Account</b><small>Your account is protected</small></div></div><div class="feature"><span class="symbol">◉</span><div><b>Customer Support</b><small>Help when you need it</small></div></div><div class="feature"><span class="symbol">★</span><div><b>Trusted Platform</b><small>Simple service management</small></div></div></section>
 
   <style>
@@ -567,6 +598,20 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     say('This service area requires an account. Service ordering and payment are not connected yet.');
   }
 
+  document.querySelectorAll('.imei-service-card').forEach(card => {
+    card.setAttribute('role','link');
+    card.setAttribute('tabindex','0');
+    card.setAttribute('aria-label','Open service: '+(card.querySelector('h3')?.textContent || 'IMEI service'));
+    const openService = () => {
+      const title = card.querySelector('h3')?.textContent?.trim() || '';
+      window.location.href = '/services.html?service=' + encodeURIComponent(title);
+    };
+    card.addEventListener('click', openService);
+    card.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openService(); }
+    });
+  });
+
   document.querySelectorAll('[data-open-category]').forEach(button => {
     button.addEventListener('click', () => {
       const category = button.dataset.openCategory || 'all';
@@ -827,7 +872,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
 </script>
 
 <style id="snowfall-styles">
-  #snowfall{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9999}
+  #snowfall{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:999}
   #snowfall .snowflake{position:absolute;top:-12px;color:#fff;opacity:.72;font-size:var(--size);text-shadow:0 0 7px rgba(255,255,255,.55);animation:snowfall-drop var(--duration) linear var(--delay) infinite;will-change:transform}
   @keyframes snowfall-drop{0%{transform:translate3d(0,-5vh,0) rotate(0deg)}100%{transform:translate3d(var(--drift),110vh,0) rotate(360deg)}}
   @media(prefers-reduced-motion:reduce){#snowfall{display:none}}
