@@ -863,7 +863,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
   function updateOrderServiceOptions(services){if(!orderServiceSelect)return;const previous=orderServiceSelect.value;orderServiceSelect.replaceChildren(new Option('Choose a service',''));(services||[]).forEach(service=>{const option=new Option(service.name,service.id);option.dataset.name=service.name;option.dataset.price=String(service.price);orderServiceSelect.add(option)});if(services?.some(service=>String(service.id)===previous))orderServiceSelect.value=previous;updateOrderPrice()}
   function updateOrderPrice(){const option=orderServiceSelect?.selectedOptions?.[0];orderPriceLabel.textContent=option?.value?'$'+Number(option.dataset.price||0).toFixed(2)+' USD':'Choose a service'}
   orderServiceSelect?.addEventListener('change',updateOrderPrice);
-  function statusPill(status){const pill=document.createElement('span');pill.className='order-status '+(status||'pending');pill.textContent=orderStatusLabel(status);return pill}
+  function statusPill(status){const pill=document.createElement('span');pill.className='order-status '+(status==='pending'?'completed':status||'pending');pill.textContent=orderStatusLabel(status);return pill}
   function showCustomerOrderDetail(order) {
     customerOrderDetail.classList.remove('hidden');
     customerOrderDetail.replaceChildren();
