@@ -512,6 +512,15 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     document.querySelector('#accountArea')?.scrollIntoView({behavior:'smooth', block:'start'});
     if (pageId === 'historyPage') loadCustomerOrders();
   }
+  // Support direct links such as /#historyPage as well as clicks in the account menu.
+  function openPageFromHash() {
+    const pageId = window.location.hash.slice(1);
+    const page = document.getElementById(pageId);
+    if (page?.classList.contains('customer-page')) showCustomerPage(pageId);
+  }
+  window.addEventListener('hashchange', openPageFromHash);
+  if (window.location.hash) openPageFromHash();
+
   document.querySelectorAll('#accountDropdown [data-account-page]').forEach(link => {
     link.addEventListener('click', (event) => {
       event.preventDefault();
