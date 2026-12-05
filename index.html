@@ -385,7 +385,49 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     <section class="customer-page hidden" id="permanentPage"><h2>PERMANENT UNLOCK</h2><p class="muted">Only use services for devices you own or are explicitly authorized to manage.</p><div class="muted">No services are assigned to this category yet.</div></section>
     <section class="customer-page hidden" id="imeiPage"><h2>IMEI Services</h2><p class="muted">Choose only lawful services for your own device or a device you are authorized to manage.</p><div class="muted">No services are assigned to this category yet.</div></section>
     <section class="customer-page hidden" id="balancePage"><h2>Credits / Balance</h2><div class="tile"><b>Current balance</b><div class="price" id="walletBalancePage">Loading balance…</div><p class="muted">Your available credit is updated automatically after each accepted order.</p></div></section>
-    <section class="customer-page hidden" id="fundsPage"><h2>Add Funds</h2><p class="muted">Deposit options will be enabled after secure payment processing is connected.</p><div class="cards"><div class="tile"><b>Revolut</b><span class="muted">Not connected</span></div><div class="tile"><b>Binance Pay</b><span class="muted">Not connected</span></div><div class="tile"><b>Visa / Mastercard</b><span class="muted">Not connected</span></div></div><p class="muted">Do not send money until an official checkout is available on this page.</p></section>
+    <style id="usdt-wallet-styles">
+  .usdt-panel{background:#111426;border:1px solid #39305d;border-radius:14px;padding:20px;margin:16px 0;max-width:760px}
+  .usdt-panel label{display:block;font-weight:700;margin:12px 0 7px}
+  .usdt-panel input{width:100%;padding:13px;border:1px solid #464064;border-radius:9px;background:#090d1c;color:#fff;font:inherit}
+  .usdt-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .usdt-address{overflow-wrap:anywhere;color:#d9bdff;font-weight:700}
+  .usdt-panel button{width:auto;margin:8px 8px 0 0}
+  .usdt-table-wrap{overflow-x:auto}.usdt-table{width:100%;border-collapse:collapse;min-width:520px}
+  .usdt-table th,.usdt-table td{padding:10px;border-bottom:1px solid #30304a;text-align:left;font-size:13px}
+  .usdt-status{font-weight:800;color:#ffd27a}.usdt-status.confirmed{color:#65e6b2}
+  .usdt-message{min-height:22px;color:#c9b5ed}
+</style>
+<section class="customer-page hidden" id="fundsPage">
+  <h2>Add Balance</h2>
+  <p class="muted">Top up your customer balance using USDT on the TRON (TRC20) network.</p>
+  <div class="usdt-panel">
+    <h3>1. Create a deposit request</h3>
+    <p class="muted">Enter the amount in USD. The system will generate a unique USDT amount for this deposit.</p>
+    <form id="usdtDepositForm">
+      <label for="usdtUsdAmount">Amount (USD)</label>
+      <input id="usdtUsdAmount" type="number" min="5" max="5000" step="0.01" placeholder="Example: 25.00" required>
+      <button type="submit" id="usdtCreateBtn">Create deposit</button>
+    </form>
+    <p class="usdt-message" id="usdtCreateMessage" role="status" aria-live="polite"></p>
+  </div>
+  <div class="usdt-panel hidden" id="usdtPaymentPanel">
+    <h3>2. Send the exact amount</h3>
+    <p class="muted">In Binance choose Withdraw USDT and the TRON (TRC20) network. Send only the exact amount shown below to this address.</p>
+    <p class="muted">Network: <strong>TRON (TRC20)</strong></p>
+    <label>Receiving address</label>
+    <div class="usdt-row"><div class="usdt-address" id="usdtDepositAddress"></div><button type="button" class="secondary" id="usdtCopyAddressBtn">Copy address</button></div>
+    <label>Exact amount to send</label>
+    <div class="usdt-row"><strong class="usdt-address" id="usdtExpectedAmount"></strong><button type="button" class="secondary" id="usdtCopyAmountBtn">Copy amount</button></div>
+    <p class="muted" id="usdtExpiry"></p>
+    <button type="button" id="usdtCheckPaymentBtn">I have sent the payment — check</button>
+    <p class="usdt-message" id="usdtCheckMessage" role="status" aria-live="polite"></p>
+  </div>
+  <div class="usdt-panel">
+    <div class="usdt-row" style="justify-content:space-between"><h3>Deposit history</h3><button type="button" class="secondary" id="usdtRefreshHistoryBtn">Refresh</button></div>
+    <div class="usdt-table-wrap"><table class="usdt-table"><thead><tr><th>Date</th><th>Requested</th><th>USDT amount</th><th>Status</th></tr></thead><tbody id="usdtDepositHistory"><tr><td colspan="4" class="muted">Loading deposits…</td></tr></tbody></table></div>
+  </div>
+  <p class="muted">Important: send USDT on TRON (TRC20) only. Other networks or other tokens will not be credited. Never send funds before creating a deposit request.</p>
+</section>
     <section class="customer-page hidden" id="orderPage"><h2>Place Order</h2><p class="muted">Submit a service request and follow its real status in Order History.</p><form id="customerOrderForm" class="grid order-form"><label for="orderService">Service</label><select id="orderService" required><option value="">Loading available services…</option></select><label for="orderDevice">IMEI / Serial Number</label><input id="orderDevice" required maxlength="120" autocomplete="off" placeholder="Enter device IMEI or serial number"><label for="orderModel">Device model (optional)</label><input id="orderModel" maxlength="120" placeholder="e.g. iPhone 13"><label for="orderNotes">Additional information (optional)</label><textarea id="orderNotes" rows="3" maxlength="1000" placeholder="Add details about your request"></textarea><div class="order-price-line">Service price: <strong id="orderPrice">Choose a service</strong></div><button type="submit" id="submitOrderBtn">Submit Order</button></form><p id="orderFormMessage" class="muted" role="status" aria-live="polite"></p></section>
     <section class="customer-page hidden" id="historyPage"><h2>Order History</h2><p class="muted">Your submitted orders and their current status.</p><div class="order-table-wrap"><table class="order-table"><thead><tr><th>STATUS</th><th>ORDER ID</th><th>SERVICE</th><th>PRICE</th><th>DEVICE</th><th>SUBMITTED</th></tr></thead><tbody id="customerOrders"><tr><td colspan="6" class="muted">Loading orders…</td></tr></tbody></table></div><div id="customerOrderDetail" class="order-detail hidden" aria-live="polite"></div><button type="button" class="secondary" id="refreshOrdersBtn">Refresh orders</button></section>
     <section class="customer-page hidden" id="statementPage"><h2>Statement</h2><p class="muted">Account statements are not available yet because transaction records are not connected.</p></section>
@@ -464,6 +506,759 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     return Number(data || 0);
   }
 
+  let activeUsdtDepositId = null;
+  let activeUsdtDeposit = null;
+  const usdtMoney = value => Number(value || 0).toFixed(2);
+  function showUsdtMessage(id, message, isError=false) {
+    const el=document.getElementById(id);
+    if(el){el.textContent=message;el.style.color=isError?'#ff9b9b':'#c9b5ed';}
+  }
+  async function loadUsdtDeposits() {
+    const body=document.getElementById('usdtDepositHistory');
+    if(!supabase||!body)return;
+    const {data,error}=await supabase.from('usdt_deposits').select('id,requested_usd,expected_usdt,status,created_at').order('created_at',{ascending:false}).limit(25);
+    body.replaceChildren();
+    if(error){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='Could not load deposit history: '+error.message;tr.append(td);body.append(tr);return;}
+    if(!data?.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.className='muted';td.textContent='No deposits yet.';tr.append(td);body.append(tr);return;}
+    data.forEach(item=>{const tr=document.createElement('tr');const values=[new Date(item.created_at).toLocaleString(),'
+    if (!supabase) return;
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) { say(sessionError.message, true); return; }
+    const session = sessionData?.session || null;
+    authArea.classList.add('hidden');
+    document.body.style.overflow = '';
+    document.body.classList.toggle('signed-in', !!session);
+    document.body.classList.toggle('customer-view', !!session);
+    document.querySelector('.home-grid').classList.toggle('hidden', !!session);
+    document.querySelector('.stats-footer').classList.toggle('hidden', !!session);
+    accountArea.classList.toggle('hidden', !session || !routePageId);
+    adminArea.classList.toggle('hidden', !session || session.user.app_metadata?.role !== 'admin');
+    if (!session) {
+      document.body.classList.remove('customer-view');
+      document.querySelector('#navState').textContent = 'CUSTOMER PORTAL';
+      document.querySelector('#accountDropdown')?.classList.remove('open');
+      document.querySelector('#accountMenuToggle')?.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    const roleLabel = session.user.app_metadata?.role === 'admin' ? 'ADMINISTRATOR' : 'CUSTOMER';
+    document.querySelector('#navState').textContent = roleLabel;
+    document.querySelector('#accountEmail').textContent = session.user.email || '';
+    document.querySelector('#dropdownAccountEmail').textContent = session.user.email || 'Signed-in account';
+    const { data: profile, error } = await supabase.from('profiles').select('first_name,last_name,city,phone').eq('id', session.user.id).maybeSingle();
+    const profileName = profile ? [profile.first_name, profile.last_name].filter(Boolean).join(' ').trim() : '';
+    const metadataName = [session.user.user_metadata?.first_name, session.user.user_metadata?.last_name].filter(Boolean).join(' ').trim();
+    const displayName = profileName || metadataName || (session.user.email ? session.user.email.split('@')[0] : 'Customer');
+    document.querySelector('#headerAccountName').textContent = displayName;
+    document.querySelector('#headerAccountRole').textContent = roleLabel;
+    await refreshWalletBalance();
+    const profileText = error ? 'Could not load profile.' :
+      (profile ? [profile.first_name, profile.last_name, profile.city, profile.phone].filter(Boolean).join(' · ') : 'Profile is being created.');
+    document.querySelector('#profileInfo').textContent = profileText;
+    document.querySelector('#profilePageInfo').textContent = profileText;
+    await loadServices();
+    await loadCustomerOrders();
+    await loadAdminOrders();
+    openPageFromHash();
+  }
+
+  const signupPanel = document.querySelector('#signupPanel');
+  const loginForm = document.querySelector('#loginForm');
+  const showSignup = () => { signupPanel.classList.remove('hidden'); loginForm.classList.add('hidden'); document.querySelector('#authModalTitle').textContent = 'Create your account'; document.querySelector('#authSubtitle').textContent = 'Register to access the customer portal'; };
+  const showLogin = () => { signupPanel.classList.add('hidden'); loginForm.classList.remove('hidden'); document.querySelector('#authModalTitle').textContent = 'Welcome back'; document.querySelector('#authSubtitle').textContent = 'Sign in to continue to your account'; };
+  const openAuthModal = (mode='login') => { document.querySelector('#authArea').classList.remove('hidden'); document.body.style.overflow='hidden'; mode === 'register' ? showSignup() : showLogin(); };
+  const closeAuthModal = () => { document.querySelector('#authArea').classList.add('hidden'); document.body.style.overflow=''; };
+  document.querySelector('#showRegisterBtn').addEventListener('click', () => openAuthModal('register'));
+  document.querySelector('#showLoginBtn').addEventListener('click', () => openAuthModal('login'));
+  const accountMenuToggle = document.querySelector('#accountMenuToggle');
+  const accountDropdown = document.querySelector('#accountDropdown');
+  accountMenuToggle?.addEventListener('click', () => {
+    const open = !accountDropdown.classList.contains('open');
+    accountDropdown.classList.toggle('open', open);
+    accountMenuToggle.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest('#sessionAccount')) {
+      accountDropdown?.classList.remove('open');
+      accountMenuToggle?.setAttribute('aria-expanded', 'false');
+    }
+  });
+  document.querySelector('#menuLogoutBtn')?.addEventListener('click', () => document.querySelector('#logoutBtn').click());
+  function showCustomerPage(pageId) {
+    const targetPage = document.getElementById(pageId);
+    if (!targetPage || !targetPage.classList.contains('customer-page')) return;
+    const accountArea = document.querySelector('#accountArea');
+    accountArea?.classList.remove('hidden');
+    document.querySelectorAll('.customer-page').forEach(page => page.classList.add('hidden'));
+    document.querySelectorAll('.portal-nav [data-page]').forEach(item => item.classList.toggle('active', item.dataset.page === pageId));
+    targetPage.classList.remove('hidden');
+    accountDropdown?.classList.remove('open');
+    accountMenuToggle?.setAttribute('aria-expanded', 'false');
+    if (pageId === 'fundsPage') { loadUsdtDeposits(); }\n    if (pageId === 'historyPage') {
+      loadCustomerOrders().catch(error => {
+        const output = document.querySelector('#customerOrders');
+        if (output) output.innerHTML = '<tr><td colspan="6">Could not load orders. Please refresh and try again.</td></tr>';
+        console.error('Order History load failed:', error);
+      });
+    }
+    document.body.classList.add('customer-view');
+  }
+
+  // Attach navigation directly to each real menu item and portal button.
+  // This avoids relying on a delegated click target inside the account dropdown.
+  function navigateCustomerPage(pageId, event) {
+    if (pageId === 'dashboardPage' || pageId === 'orderPage') {
+      if (event) { event.preventDefault(); event.stopPropagation(); }
+      window.location.assign(pageId === 'dashboardPage' ? '/dashboard.html' : '/place-order.html');
+      return;
+    }
+    const page = document.getElementById(pageId);
+    if (!page || !page.classList.contains('customer-page')) return;
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    showCustomerPage(pageId);
+    if (window.location.hash !== '#' + pageId) {
+      history.replaceState(null, '', window.location.pathname + window.location.search + '#' + pageId);
+    }
+  }
+
+  document.querySelectorAll('#accountDropdown [data-account-page]').forEach(link => {
+    link.addEventListener('click', event => navigateCustomerPage(link.dataset.accountPage, event));
+  });
+  document.querySelectorAll('.portal-nav [data-page], .dashboard-overview [data-page]').forEach(button => {
+    button.addEventListener('click', event => navigateCustomerPage(button.dataset.page, event));
+  });
+
+  function openPageFromHash() {
+    const pageId = window.location.hash.slice(1) || routePageId;
+    const page = document.getElementById(pageId);
+    if (page?.classList.contains('customer-page')) showCustomerPage(pageId);
+  }
+  window.addEventListener('hashchange', openPageFromHash);
+  if (window.location.hash) openPageFromHash();
+  document.querySelector('#openPasswordReset')?.addEventListener('click', () => {
+    showCustomerPage('dashboardPage');
+    openAuthModal('login');
+    say('Enter your email address and choose Forgot password.');
+  });
+  document.querySelector('#modalRegisterBtn').addEventListener('click', showSignup);
+  document.querySelector('#backLoginLink').addEventListener('click', showLogin);
+  document.querySelector('#closeAuthModal').addEventListener('click', closeAuthModal);
+  document.querySelectorAll('[data-close-auth]').forEach(el => el.addEventListener('click', closeAuthModal));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('#authArea').classList.contains('hidden')) closeAuthModal(); });
+  document.querySelector('#togglePassword').addEventListener('click', () => { const field=document.querySelector('#loginPassword'); const reveal=field.type==='password'; field.type=reveal?'text':'password'; document.querySelector('#togglePassword').textContent=reveal?'Hide':'Show'; });
+  document.querySelector('#forgotPasswordBtn').addEventListener('click', async () => { if (!supabase) return; const email=document.querySelector('#loginEmail').value.trim(); if (!email) { say('Enter your email address first, then choose Forgot.',true); return; } const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin}); if(error) say(error.message,true); else say('Password reset email sent. Check your inbox.'); });
+  document.querySelectorAll('a[href="#authArea"]').forEach(link => link.addEventListener('click', e => { e.preventDefault(); openAuthModal('login'); }));
+  const serviceListMenu = document.getElementById('service-list');
+  const serviceListNav = document.getElementById('serviceListToggle');
+  const siteHeader = document.querySelector('.site-header');
+  const publicImeiCatalog = document.querySelector('#publicImeiCatalog');
+
+  function positionServiceMenu() {
+    if (!serviceListMenu || !siteHeader || !serviceListNav) return;
+    const wrapRect = document.querySelector('.wrap').getBoundingClientRect();
+    const navRect = serviceListNav.getBoundingClientRect();
+    const headerRect = siteHeader.getBoundingClientRect();
+    serviceListMenu.style.top = `${headerRect.bottom - wrapRect.top + 8}px`;
+    serviceListMenu.style.left = `${Math.max(8, navRect.left - wrapRect.left)}px`;
+  }
+
+  function setServiceMenu(open) {
+    if (!serviceListMenu || !serviceListNav) return;
+    if (open) positionServiceMenu();
+    serviceListMenu.classList.toggle('open', Boolean(open));
+    serviceListNav.setAttribute('aria-expanded', String(Boolean(open)));
+  }
+
+  if (serviceListMenu && siteHeader && serviceListNav) {
+    siteHeader.insertAdjacentElement('afterend', serviceListMenu);
+    serviceListMenu.classList.remove('public-section');
+    serviceListNav.addEventListener('click', (e) => {
+      e.preventDefault();
+      setServiceMenu(!serviceListMenu.classList.contains('open'));
+    });
+    document.addEventListener('click', (e) => {
+      if (!serviceListMenu.contains(e.target) && !serviceListNav.contains(e.target)) {
+        setServiceMenu(false);
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setServiceMenu(false);
+    });
+    window.addEventListener('resize', () => {
+      if (serviceListMenu.classList.contains('open')) positionServiceMenu();
+    });
+  }
+
+  const openPublicImeiCatalog = (category = 'all') => {
+    if (!publicImeiCatalog) return;
+    publicImeiCatalog.classList.remove('hidden');
+    setServiceMenu(false);
+    imeiCatalogFilter = category;
+    document.querySelectorAll('.imei-filter').forEach(item => {
+      item.classList.toggle('active', item.dataset.filter === category);
+    });
+    filterImeiCatalog();
+    publicImeiCatalog.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+
+  document.querySelector('#exploreBtn')?.addEventListener('click', () => { window.location.href = 'services.html'; });
+  document.querySelector('#closePublicImeiCatalog')?.addEventListener('click', () => {
+    publicImeiCatalog?.classList.add('hidden');
+    setServiceMenu(true);
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+
+  let imeiCatalogFilter = 'all';
+  const filterImeiCatalog = () => {
+    const term = (document.querySelector('#imeiCatalogSearch')?.value || '').trim().toLowerCase();
+    let visible = 0;
+    document.querySelectorAll('.imei-service-card').forEach(card => {
+      const matchesCategory = imeiCatalogFilter === 'all' || card.dataset.category === imeiCatalogFilter;
+      const matchesTerm = !term || (`${card.dataset.search || ''} ${card.innerText || ''}`).toLowerCase().includes(term);
+      card.classList.toggle('hidden', !(matchesCategory && matchesTerm));
+      if (matchesCategory && matchesTerm) visible++;
+    });
+    document.querySelector('#imeiCatalogEmpty')?.classList.toggle('hidden', visible !== 0);
+  };
+  document.querySelector('#imeiCatalogSearch')?.addEventListener('input', filterImeiCatalog);
+  document.querySelectorAll('.imei-filter').forEach(button => button.addEventListener('click', () => {
+    imeiCatalogFilter = button.dataset.filter || 'all';
+    document.querySelectorAll('.imei-filter').forEach(item => item.classList.toggle('active', item === button));
+    filterImeiCatalog();
+  }));
+
+  function openAccountForService() {
+    setServiceMenu(false);
+    openAuthModal('login');
+    say('This service area requires an account. Service ordering and payment are not connected yet.');
+  }
+
+  document.querySelectorAll('.imei-service-card').forEach(card => {
+    card.setAttribute('role','link');
+    card.setAttribute('tabindex','0');
+    card.setAttribute('aria-label','Open service: '+(card.querySelector('h3')?.textContent || 'IMEI service'));
+    const openService = () => {
+      const title = card.querySelector('h3')?.textContent?.trim() || '';
+      window.location.href = '/services.html?service=' + encodeURIComponent(title);
+    };
+    card.addEventListener('click', openService);
+    card.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openService(); }
+    });
+  });
+
+  document.querySelectorAll('[data-open-category]').forEach(button => {
+    button.addEventListener('click', () => {
+      const category = button.dataset.openCategory || 'all';
+      if (category === 'login') {
+        openAccountForService();
+      } else if (category === 'imei') {
+        window.location.href = '/services.html';
+      } else {
+        window.location.href = `services.html?category=${encodeURIComponent(category)}`;
+      }
+    });
+  });
+
+  document.querySelector('#viewServicesLink')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    window.location.href = 'services.html';
+  });
+
+  document.querySelector('#publicImeiForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const value = document.querySelector('#publicImeiInput').value.trim();
+    const message = document.querySelector('#publicImeiMessage');
+    if (!/^\d{15}$/.test(value)) {
+      message.textContent = 'Please enter exactly 15 digits.';
+      return;
+    }
+    message.textContent = 'Your IMEI format is valid. Live database checking is not connected yet, so no device status has been retrieved.';
+  });
+
+  document.querySelector('#signupForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); if (!supabase) return;
+    const values = {
+      first_name: document.querySelector('#firstName').value.trim(),
+      last_name: document.querySelector('#lastName').value.trim(),
+      city: document.querySelector('#city').value.trim(),
+      phone: document.querySelector('#phone').value.trim()
+    };
+    const { error } = await supabase.auth.signUp({
+      email: document.querySelector('#signupEmail').value.trim(),
+      password: document.querySelector('#signupPassword').value,
+      options: { data: values }
+    });
+    if (error) say(error.message, true);
+    else say('Registration submitted. Check your email to confirm the account, then sign in.');
+  });
+
+  document.querySelector('#loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); if (!supabase) return;
+    const { error } = await supabase.auth.signInWithPassword({
+      email: document.querySelector('#loginEmail').value.trim(),
+      password: document.querySelector('#loginPassword').value
+    });
+    if (error) say(error.message, true); else { say('Signed in successfully.'); await refreshSession(); }
+  });
+
+  document.querySelector('#logoutBtn').addEventListener('click', async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) say(error.message, true); else { say('Signed out.'); await refreshSession(); }
+  });
+
+  let editingServiceId = null;
+  let selectedServiceImage = null;
+  let currentServiceImageUrl = '';
+
+  const serviceImageInput = document.querySelector('#serviceImage');
+  const serviceImagePreview = document.querySelector('#serviceImagePreview');
+  serviceImageInput?.addEventListener('change', () => {
+    const file = serviceImageInput.files?.[0] || null;
+    selectedServiceImage = file;
+    if (!file) {
+      serviceImagePreview.removeAttribute('src');
+      serviceImagePreview.style.display = 'none';
+      return;
+    }
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      say('Choose a JPG, PNG or WEBP image up to 5 MB.', true);
+      serviceImageInput.value = '';
+      selectedServiceImage = null;
+      return;
+    }
+    serviceImagePreview.src = URL.createObjectURL(file);
+    serviceImagePreview.style.display = 'block';
+  });
+
+  function makeServiceRow(service, adminMode=false) {
+    const row = document.createElement('div');
+    row.className = 'service-item';
+    const info = document.createElement('div');
+    info.className = 'service-info';
+    if (service.image_url) {
+      const image = document.createElement('img');
+      image.className = 'service-image';
+      image.src = service.image_url;
+      image.alt = `${service.name || 'Service'} image`;
+      image.loading = 'lazy';
+      info.append(image);
+    }
+    const textInfo = document.createElement('div');
+    const title = document.createElement('strong');
+    title.textContent = service.name;
+    const description = document.createElement('div');
+    description.className = 'muted';
+    description.textContent = service.description || '';
+    const state = document.createElement('div');
+    state.className = 'muted';
+    state.textContent = adminMode ? (service.active ? 'Active' : 'Inactive') : '';
+    textInfo.append(title, description, state);
+    info.append(textInfo);
+    // Public download link for the BestActivator listing; visible to every signed-in customer,
+    // whether or not they have placed an order.
+    if (/bestactivator\s*3\.0/i.test(service.name || '')) {
+      const download = document.createElement('a');
+      download.className = 'download-link';
+      download.href = 'https://mega.nz/folder/BF90mDwQ#s2nFiR_jNsUyVmr9ijBFnQ';
+      download.target = '_blank';
+      download.rel = 'noopener noreferrer';
+      download.textContent = 'DOWNLOAD APPLICATION';
+      info.append(download);
+    }
+    const right = document.createElement('div');
+    right.className = 'service-actions';
+    const price = document.createElement('span');
+    price.className = 'price';
+    price.textContent = `$${Number(service.price).toLocaleString('en-US', {maximumFractionDigits: 2})} USD`;
+    right.append(price);
+    if (adminMode) {
+      const edit = document.createElement('button');
+      edit.type = 'button'; edit.className = 'secondary'; edit.textContent = 'Edit';
+      edit.addEventListener('click', () => {
+        editingServiceId = service.id;
+        document.querySelector('#serviceName').value = service.name;
+        document.querySelector('#serviceDescription').value = service.description || '';
+        document.querySelector('#servicePrice').value = service.price;
+        currentServiceImageUrl = service.image_url || '';
+        selectedServiceImage = null;
+        serviceImageInput.value = '';
+        if (currentServiceImageUrl) {
+          serviceImagePreview.src = currentServiceImageUrl;
+          serviceImagePreview.style.display = 'block';
+        } else {
+          serviceImagePreview.removeAttribute('src');
+          serviceImagePreview.style.display = 'none';
+        }
+        document.querySelector('#saveServiceBtn').textContent = 'Save changes';
+        document.querySelector('#cancelEditBtn').classList.remove('hidden');
+        document.querySelector('#serviceName').focus();
+      });
+      const toggle = document.createElement('button');
+      toggle.type = 'button'; toggle.className = 'secondary';
+      toggle.textContent = service.active ? 'Deactivate' : 'Activate';
+      toggle.addEventListener('click', async () => {
+        const { error } = await supabase.from('services').update({active: !service.active}).eq('id', service.id);
+        if (error) say(error.message, true); else { say('Service status updated.'); await loadServices(); }
+      });
+      right.append(edit, toggle);
+    }
+    row.append(info, right);
+    return row;
+  }
+
+  async function loadServices() {
+    if (!supabase) return;
+    const customerBox = document.querySelector('#customerServices');
+    const adminBox = document.querySelector('#adminServices');
+    const priceListBox = document.querySelector('#customerPriceList');
+    const { data: active, error: activeError } = await supabase.from('services').select('id,name,description,price,active,image_url').eq('active', true).order('created_at', {ascending:false});
+    if (activeError) customerBox.textContent = activeError.message;
+    else if (!active?.length) customerBox.textContent = 'No services available yet.';
+    else customerBox.replaceChildren(...active.map(item => makeServiceRow(item)));
+    updateOrderServiceOptions(active || []);
+    if (activeError) priceListBox.textContent = activeError.message;
+    else if (!active?.length) priceListBox.textContent = 'No services available yet.';
+    else priceListBox.replaceChildren(...active.map(item => makeServiceRow(item)));
+
+    if (adminArea.classList.contains('hidden')) return;
+    const { data: all, error: allError } = await supabase.from('services').select('id,name,description,price,active,image_url').order('created_at', {ascending:false});
+    if (allError) adminBox.textContent = allError.message;
+    else if (!all?.length) adminBox.textContent = 'No services yet. Add the first service using the form above.';
+    else adminBox.replaceChildren(...all.map(item => makeServiceRow(item, true)));
+  }
+
+
+  const orderServiceSelect=document.querySelector('#orderService'),orderPriceLabel=document.querySelector('#orderPrice'),customerOrdersBox=document.querySelector('#customerOrders'),customerOrderDetail=document.querySelector('#customerOrderDetail'),orderFormMessage=document.querySelector('#orderFormMessage');
+  const orderStatusLabel=status=>({pending:'Success',processing:'Processing',completed:'Success',cancelled:'Cancelled'}[status]||'Pending');
+  const displayDate=value=>value?new Date(value).toLocaleString():'—';
+  function updateOrderServiceOptions(services){if(!orderServiceSelect)return;const previous=orderServiceSelect.value;orderServiceSelect.replaceChildren(new Option('Choose a service',''));(services||[]).forEach(service=>{const option=new Option(service.name,service.id);option.dataset.name=service.name;option.dataset.price=String(service.price);orderServiceSelect.add(option)});if(services?.some(service=>String(service.id)===previous))orderServiceSelect.value=previous;updateOrderPrice()}
+  function updateOrderPrice(){const option=orderServiceSelect?.selectedOptions?.[0];orderPriceLabel.textContent=option?.value?'$'+Number(option.dataset.price||0).toFixed(2)+' USD':'Choose a service'}
+  orderServiceSelect?.addEventListener('change',updateOrderPrice);
+  function statusPill(status){const pill=document.createElement('span');pill.className='order-status '+(status==='pending'?'completed':status||'pending');pill.textContent=orderStatusLabel(status);return pill}
+  function showCustomerOrderDetail(order) {
+    customerOrderDetail.classList.remove('hidden');
+    customerOrderDetail.replaceChildren();
+    const heading=document.createElement('h3');
+    heading.textContent='ORDER ID: #'+String(order.id).slice(0,8).toUpperCase();
+    customerOrderDetail.append(heading);
+    const service=document.createElement('p');
+    service.className='order-detail-service';
+    service.textContent=order.service_name||'—';
+    customerOrderDetail.append(service);
+    const line=(label,value)=>{
+      const p=document.createElement('p'),b=document.createElement('strong');
+      b.textContent=label+': ';
+      p.append(b,document.createTextNode(String(value??'—')||'—'));
+      customerOrderDetail.append(p);
+    };
+    line('Amount','$'+Number(order.service_price||0).toFixed(2)+' USD');
+    line('Status',orderStatusLabel(order.status));
+    const timeline=document.createElement('div');
+    const timelineTitle=document.createElement('h4');
+    timelineTitle.textContent='Timeline';
+    timeline.append(timelineTitle);
+    const timelineLine=(label,value)=>{
+      const p=document.createElement('p');p.textContent=label+'  '+value;timeline.append(p);
+    };
+    timelineLine('Submitted',displayDate(order.created_at));
+    timelineLine('Replied','—');
+    timelineLine('Processing',order.status==='processing'?'In progress':'—');
+    customerOrderDetail.append(timeline);
+    const inputs=document.createElement('div');
+    const inputsTitle=document.createElement('h4');
+    inputsTitle.textContent='Order Inputs';
+    inputs.append(inputsTitle);
+    const inputLabel=document.createElement('p');
+    const inputName=document.createElement('strong');
+    inputName.textContent='IMEI / Serial Number';
+    inputLabel.append(inputName);
+    const inputValue=document.createElement('p');
+    inputValue.textContent=order.device_identifier||'—';
+    inputs.append(inputLabel,inputValue);
+    if(order.device_model){const model=document.createElement('p');model.textContent='Device Model: '+order.device_model;inputs.append(model);}
+    customerOrderDetail.append(inputs);
+    const reply=document.createElement('div');
+    const replyTitle=document.createElement('h4');
+    replyTitle.textContent='Reply';
+    const replyValue=document.createElement('p');
+    replyValue.textContent='—';
+    reply.append(replyTitle,replyValue);
+    customerOrderDetail.append(reply);
+    const note=document.createElement('p');
+    note.className='muted';
+    note.textContent=order.status==='cancelled'?'This order has been cancelled.':order.status==='completed'?'The administrator marked this order completed.':'Success means your order was received and saved. The service result will appear in Reply when available.';
+    customerOrderDetail.append(note);
+  }
+  async function loadCustomerOrders(){if(!supabase||!customerOrdersBox)return;customerOrdersBox.innerHTML='<tr><td colspan="6">Loading orders…</td></tr>';const {data:sessionData}=await supabase.auth.getSession();const session=sessionData?.session;if(!session){customerOrdersBox.innerHTML='<tr><td colspan="6">Please sign in to view your orders.</td></tr>';return}const {data,error}=await supabase.from('orders').select('id,service_name,service_price,device_identifier,device_model,notes,status,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false});if(error){customerOrdersBox.textContent='Could not load orders: '+error.message;return}const orders=data||[];customerOrdersBox.replaceChildren();if(!orders.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.className='muted';td.textContent='No orders submitted yet.';tr.append(td);customerOrdersBox.append(tr)}else orders.forEach(order=>{const tr=document.createElement('tr'),values=[orderStatusLabel(order.status),order.id.slice(0,8).toUpperCase(),order.service_name,'$'+Number(order.service_price||0).toFixed(2)+' USD',order.device_identifier||'—',displayDate(order.created_at)];values.forEach((value,i)=>{const td=document.createElement('td');if(i===0)td.append(statusPill(order.status));else td.textContent=String(value??'');tr.append(td)});tr.tabIndex=0;tr.style.cursor='pointer';tr.addEventListener('click',()=>showCustomerOrderDetail(order));tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showCustomerOrderDetail(order)}});customerOrdersBox.append(tr)});const counts={pending:0,processing:0,completed:0,cancelled:0};orders.forEach(o=>{if(counts[o.status]!==undefined)counts[o.status]++});document.querySelector('#statReady').textContent=counts.pending;document.querySelector('#statProcessing').textContent=counts.processing;document.querySelector('#statSuccess').textContent=counts.completed;document.querySelector('#statCancelled').textContent=counts.cancelled;document.querySelector('#statTotal').textContent=orders.length}
+  document.querySelector('#customerOrderForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (window.__proUnlockOrderSubmitting) return;
+    if (!supabase) { orderFormMessage.textContent = 'Order service is not configured.'; return; }
+    const selected = orderServiceSelect.selectedOptions[0];
+    const identifier = document.querySelector('#orderDevice').value.trim();
+    if (!selected?.value || !identifier) {
+      orderFormMessage.textContent = 'Choose a service and enter the device IMEI or serial number.';
+      return;
+    }
+    window.__proUnlockOrderSubmitting = true;
+    const button = document.querySelector('#submitOrderBtn');
+    button.disabled = true;
+    button.textContent = 'Checking credit…';
+    orderFormMessage.textContent = '';
+    try {
+      const { error } = await supabase.rpc('place_order_with_wallet', {
+        p_service_id: selected.value,
+        p_device_identifier: identifier,
+        p_device_model: document.querySelector('#orderModel').value.trim() || null,
+        p_notes: document.querySelector('#orderNotes').value.trim() || null
+      });
+      if (error) {
+        const message = String(error.message || '');
+        if (message.includes('INSUFFICIENT_BALANCE')) {
+          await refreshWalletBalance();
+          orderFormMessage.textContent = 'Insufficient balance. You do not have enough credit to place this order. Please add balance to your account.';
+        } else if (message.includes('SERVICE_NOT_AVAILABLE')) {
+          orderFormMessage.textContent = 'This service is no longer available. Please choose another service.';
+        } else {
+          orderFormMessage.textContent = 'Order was not saved: ' + message;
+        }
+        return;
+      }
+      document.querySelector('#customerOrderForm').reset();
+      updateOrderPrice();
+      await refreshWalletBalance();
+      orderFormMessage.textContent = 'Success! Your order was received and the service price was deducted from your balance.';
+      await loadCustomerOrders();
+      showCustomerPage('historyPage');
+    } catch (submitError) {
+      orderFormMessage.textContent = 'Order was not saved: ' + (submitError.message || 'Please try again.');
+    } finally {
+      window.__proUnlockOrderSubmitting = false;
+      button.disabled = false;
+      button.textContent = 'Submit Order';
+    }
+  });
+  document.querySelector('#refreshOrdersBtn')?.addEventListener('click',loadCustomerOrders);
+  async function loadAdminOrders(){const output=document.querySelector('#adminOrders');if(!supabase||!output||adminArea.classList.contains('hidden'))return;output.textContent='Loading orders…';const {data,error}=await supabase.from('orders').select('id,service_name,service_price,device_identifier,status,created_at').order('created_at',{ascending:false}).limit(100);if(error){output.textContent='Could not load orders: '+error.message;return}output.replaceChildren();if(!data?.length){output.textContent='No customer orders yet.';return}data.forEach(order=>{const row=document.createElement('div');row.className='admin-order-row';const info=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('div');title.textContent=order.service_name+' · '+orderStatusLabel(order.status);detail.className='muted';detail.textContent=order.id.slice(0,8).toUpperCase()+' · '+order.device_identifier+' · $'+Number(order.service_price||0).toFixed(2)+' · '+displayDate(order.created_at);info.append(title,detail);const select=document.createElement('select');[['pending','Ready'],['processing','Processing'],['completed','Success'],['cancelled','Cancelled']].forEach(([v,l])=>select.add(new Option(l,v)));select.value=order.status;select.setAttribute('aria-label','Update order status');select.addEventListener('change',async()=>{const newStatus=select.value;select.disabled=true;const {error:updateError}=await supabase.from('orders').update({status:newStatus}).eq('id',order.id);select.disabled=false;if(updateError){say('Could not update order: '+updateError.message,true);select.value=order.status;return}say('Order status updated.');await loadAdminOrders();await loadCustomerOrders()});row.append(info,select);output.append(row)})}
+
+  function resetServiceForm() {
+    editingServiceId = null;
+    document.querySelector('#serviceForm').reset();
+    selectedServiceImage = null;
+    currentServiceImageUrl = '';
+    serviceImagePreview.removeAttribute('src');
+    serviceImagePreview.style.display = 'none';
+    document.querySelector('#saveServiceBtn').textContent = 'Add service';
+    document.querySelector('#cancelEditBtn').classList.add('hidden');
+  }
+
+  document.querySelector('#serviceForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      name: document.querySelector('#serviceName').value.trim(),
+      description: document.querySelector('#serviceDescription').value.trim() || null,
+      price: Number(document.querySelector('#servicePrice').value)
+    };
+    if (!payload.name || !Number.isFinite(payload.price) || payload.price < 0) {
+      say('Enter a service name and a valid non-negative price.', true); return;
+    }
+    if (selectedServiceImage) {
+      const extension = selectedServiceImage.type === 'image/png' ? 'png' :
+        selectedServiceImage.type === 'image/webp' ? 'webp' : 'jpg';
+      const imagePath = `${crypto.randomUUID()}.${extension}`;
+      const { error: uploadError } = await supabase.storage
+        .from('service-images')
+        .upload(imagePath, selectedServiceImage, { upsert: false, contentType: selectedServiceImage.type });
+      if (uploadError) { say(uploadError.message, true); return; }
+      const { data: publicUrlData } = supabase.storage.from('service-images').getPublicUrl(imagePath);
+      payload.image_url = publicUrlData.publicUrl;
+    } else if (editingServiceId) {
+      payload.image_url = currentServiceImageUrl || null;
+    }
+
+    const result = editingServiceId
+      ? await supabase.from('services').update(payload).eq('id', editingServiceId)
+      : await supabase.from('services').insert(payload);
+    if (result.error) { say(result.error.message, true); return; }
+    say(editingServiceId ? 'Service updated.' : 'Service added.');
+    resetServiceForm();
+    await loadServices();
+  });
+
+  document.querySelector('#cancelEditBtn').addEventListener('click', resetServiceForm);
+
+  document.querySelector('#loadUsersBtn').addEventListener('click', async () => {
+    const output = document.querySelector('#usersOutput');
+    output.textContent = 'Loading…';
+    const { data, error } = await supabase.from('profiles').select('id,first_name,last_name,city,phone,created_at').order('created_at', {ascending:false});
+    if (error) { output.textContent = error.message; return; }
+    const table = document.createElement('table');
+    table.innerHTML = '<thead><tr><th>Name</th><th>City</th><th>Phone</th><th>Joined</th><th>Admin credit (USD)</th></tr></thead>';
+    const tbody = document.createElement('tbody');
+    for (const p of data || []) {
+      const tr = document.createElement('tr');
+      for (const value of [`${p.first_name || ''} ${p.last_name || ''}`, p.city, p.phone, p.created_at ? new Date(p.created_at).toLocaleDateString() : '']) {
+        const td = document.createElement('td'); td.textContent = value || ''; tr.appendChild(td);
+      }
+      const actionCell = document.createElement('td');
+      const amount = document.createElement('input');
+      amount.type = 'number'; amount.min = '0.01'; amount.step = '0.01'; amount.placeholder = 'Amount';
+      amount.style.width = '110px'; amount.style.marginRight = '8px';
+      const credit = document.createElement('button');
+      credit.type = 'button'; credit.textContent = 'Add credit'; credit.className = 'secondary';
+      credit.addEventListener('click', async () => {
+        const value = Number(amount.value);
+        if (!Number.isFinite(value) || value <= 0) { say('Enter a credit amount greater than zero.', true); return; }
+        credit.disabled = true;
+        const { data: newBalance, error: creditError } = await supabase.rpc('admin_adjust_wallet', {
+          p_user_id: p.id, p_amount: value, p_note: 'Manual administrator credit'
+        });
+        credit.disabled = false;
+        if (creditError) { say('Credit was not added: ' + creditError.message, true); return; }
+        amount.value = '';
+        say('Credit added. Customer balance: $' + Number(newBalance).toFixed(2) + ' USD');
+      });
+      actionCell.append(amount, credit);
+      tr.appendChild(actionCell);
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody); output.replaceChildren(table);
+  });
+
+  if (supabase) {
+    let refreshQueued = false;
+    supabase.auth.onAuthStateChange(() => {
+      if (refreshQueued) return;
+      refreshQueued = true;
+      queueMicrotask(() => { refreshQueued = false; refreshSession().catch(error => say(error.message || 'Session refresh failed.', true)); });
+    });
+    refreshSession().catch(error => say(error.message || 'Session refresh failed.', true));
+  }
+</script>
+
+<style id="snowfall-styles">
+  #snowfall{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:999}
+  #snowfall .snowflake{position:absolute;top:-12px;color:#fff;opacity:.72;font-size:var(--size);text-shadow:0 0 7px rgba(255,255,255,.55);animation:snowfall-drop var(--duration) linear var(--delay) infinite;will-change:transform}
+  @keyframes snowfall-drop{0%{transform:translate3d(0,-5vh,0) rotate(0deg)}100%{transform:translate3d(var(--drift),110vh,0) rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){#snowfall{display:none}}
+</style>
+<div id="snowfall" aria-hidden="true"></div>
+<script id="snowfall-script">
+  (() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const layer = document.getElementById('snowfall');
+    if (!layer) return;
+    const count = 105;
+    for (let i = 0; i < count; i++) {
+      const flake = document.createElement('span');
+      flake.className = 'snowflake';
+      flake.textContent = Math.random() > .35 ? '❄' : '✧';
+      flake.style.left = (Math.random() * 100) + '%';
+      flake.style.setProperty('--size', (5 + Math.random() * 12) + 'px');
+      flake.style.setProperty('--duration', (9 + Math.random() * 13) + 's');
+      flake.style.setProperty('--delay', (-Math.random() * 22) + 's');
+      flake.style.setProperty('--drift', ((Math.random() * 130) - 65) + 'px');
+      layer.appendChild(flake);
+    }
+  })();
+</script>
+
+<style id="restore-original-hero">.hero{background-position:62% center!important;background-size:cover!important}.hero:after{display:none!important}@media(max-width:760px){.hero{min-height:345px!important;padding:40px 22px!important}.hero-copy{padding-bottom:0!important;max-width:560px!important}}</style>
+
+<script id="login-modal-fallback">
+(() => {
+  const open = (mode = 'login') => {
+    const modal = document.getElementById('authArea');
+    const login = document.getElementById('loginForm');
+    const signup = document.getElementById('signupPanel');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    if (mode === 'register') {
+      signup?.classList.remove('hidden');
+      login?.classList.add('hidden');
+    } else {
+      signup?.classList.add('hidden');
+      login?.classList.remove('hidden');
+    }
+  };
+  document.getElementById('showLoginBtn')?.addEventListener('click', () => open('login'), true);
+  document.getElementById('showRegisterBtn')?.addEventListener('click', () => open('register'), true);
+  const close = () => {
+    document.getElementById('authArea')?.classList.add('hidden');
+    document.body.style.overflow = '';
+  };
+  document.getElementById('closeAuthModal')?.addEventListener('click', close);
+  document.querySelectorAll('#authArea [data-close-auth]').forEach(el => el.addEventListener('click', close));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !document.getElementById('authArea')?.classList.contains('hidden')) close();
+  });
+})();
+</script>
+
+</body>
+</html>
++usdtMoney(item.requested_usd),' '+Number(item.expected_usdt).toFixed(6),item.status==='confirmed'?'Confirmed':item.status==='expired'?'Expired':'Waiting for payment'];values.forEach((value,i)=>{const td=document.createElement('td');td.textContent=String(value).trim();if(i===3){td.className='usdt-status '+item.status;}tr.append(td);});body.append(tr);});
+  }
+  document.getElementById('usdtDepositForm')?.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const button=document.getElementById('usdtCreateBtn');
+    const amount=Number(document.getElementById('usdtUsdAmount').value);
+    if(!supabase||!Number.isFinite(amount)||amount<5||amount>5000){showUsdtMessage('usdtCreateMessage','Enter an amount between $5 and $5,000.',true);return;}
+    button.disabled=true;showUsdtMessage('usdtCreateMessage','Creating your deposit request…');
+    try{
+      const {data,error}=await supabase.rpc('create_usdt_deposit',{p_usd_amount:amount});
+      if(error)throw error;
+      const deposit=Array.isArray(data)?data[0]:data;
+      if(!deposit?.deposit_id||!deposit?.destination_address||!deposit?.expected_usdt)throw new Error('Deposit request returned incomplete details.');
+      activeUsdtDepositId=deposit.deposit_id;activeUsdtDeposit=deposit;
+      document.getElementById('usdtDepositAddress').textContent=deposit.destination_address;
+      document.getElementById('usdtExpectedAmount').textContent=Number(deposit.expected_usdt).toFixed(6)+' USDT';
+      document.getElementById('usdtExpiry').textContent='Request expires: '+new Date(deposit.expires_at).toLocaleString();
+      document.getElementById('usdtPaymentPanel').classList.remove('hidden');
+      showUsdtMessage('usdtCreateMessage','Deposit request created. Send the exact amount shown above.');
+      showUsdtMessage('usdtCheckMessage','After sending, wait for the transfer to be confirmed on TRON, then check here.');
+      await loadUsdtDeposits();
+    }catch(error){showUsdtMessage('usdtCreateMessage',error.message||'Could not create deposit request.',true);}
+    finally{button.disabled=false;}
+  });
+  document.getElementById('usdtCopyAddressBtn')?.addEventListener('click',async()=>{
+    const value=document.getElementById('usdtDepositAddress')?.textContent||'';
+    try{await navigator.clipboard.writeText(value);showUsdtMessage('usdtCheckMessage','Receiving address copied.');}
+    catch{showUsdtMessage('usdtCheckMessage','Could not copy automatically. Select and copy the address manually.',true);}
+  });
+  document.getElementById('usdtCopyAmountBtn')?.addEventListener('click',async()=>{
+    const value=String(activeUsdtDeposit?.expected_usdt??'');
+    try{await navigator.clipboard.writeText(value);showUsdtMessage('usdtCheckMessage','Exact amount copied.');}
+    catch{showUsdtMessage('usdtCheckMessage','Could not copy automatically. Copy the amount manually.',true);}
+  });
+  document.getElementById('usdtCheckPaymentBtn')?.addEventListener('click',async()=>{
+    const button=document.getElementById('usdtCheckPaymentBtn');
+    if(!activeUsdtDepositId){showUsdtMessage('usdtCheckMessage','Create a deposit request first.',true);return;}
+    const {data:sessionData}=await supabase.auth.getSession();
+    const token=sessionData?.session?.access_token;
+    if(!token){showUsdtMessage('usdtCheckMessage','Please sign in again.',true);return;}
+    button.disabled=true;showUsdtMessage('usdtCheckMessage','Checking confirmed TRON transfers…');
+    try{
+      const response=await fetch('/api/usdt-deposits/check',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({deposit_id:activeUsdtDepositId})});
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error||'Payment check failed.');
+      if(result.status==='confirmed'){
+        showUsdtMessage('usdtCheckMessage','Payment confirmed! Your account balance has been credited.');
+        await refreshWalletBalance();
+        await loadUsdtDeposits();
+        document.getElementById('usdtPaymentPanel').classList.add('hidden');
+        activeUsdtDepositId=null;activeUsdtDeposit=null;
+      }else{
+        showUsdtMessage('usdtCheckMessage',result.message||'No matching confirmed payment found yet. Wait a little and check again.');
+      }
+    }catch(error){showUsdtMessage('usdtCheckMessage',error.message||'Could not check payment.',true);}
+    finally{button.disabled=false;}
+  });
+  document.getElementById('usdtRefreshHistoryBtn')?.addEventListener('click',loadUsdtDeposits);
   async function refreshSession() {
     if (!supabase) return;
     const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
