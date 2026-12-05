@@ -15,6 +15,11 @@ a{color:inherit}.wrap{max-width:1320px;margin:auto;padding:0 22px 60px}.top{disp
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:180px 1fr}}
 @media(max-width:650px){.wrap{padding:0 14px 40px}.layout{grid-template-columns:1fr}.side{display:none}.grid{grid-template-columns:1fr}.hero{padding-top:30px}.top{padding:18px 0}.brand{font-size:17px}}
 .wrap{position:relative;z-index:1}#snowfall{z-index:0}
+body.service-page .hero,body.service-page .toolbar,body.service-page .side,body.service-page #catalog,body.service-page #empty{display:none!important}
+body.service-page .layout{display:block;max-width:980px;margin:32px auto}
+body.service-page .detail{display:block!important;margin:0;padding:30px}
+body.service-page .detail-extra{margin-top:26px}
+body.service-page .service-back{display:inline-block;margin:18px 0 0;color:#d6b3ff;text-decoration:none;font-weight:700;font-size:13px}
 </style><style id="matching-purple-holiday-catalog">
 body{background:radial-gradient(ellipse at 50% -8%,#32115b 0,transparent 42%),radial-gradient(ellipse at 5% 30%,#25113e 0,transparent 28%),linear-gradient(180deg,#070817,#0a0a18 65%,#080817);color:#f7f5ff}
 .top{border-bottom-color:#49306e}
@@ -128,15 +133,19 @@ function openCard(card) {
   document.querySelector('#formMessage').textContent =
     'Objednávka sa uloží do účtu po prihlásení. Nikdy nezadávajte heslo k Apple ID ani overovacie kódy.';
   detail.classList.add('show');
-  card.insertAdjacentElement('afterend', detail);
-  detail.scrollIntoView({behavior:'smooth', block:'nearest'});
+  if (!document.body.classList.contains('service-page')) {
+    card.insertAdjacentElement('afterend', detail);
+    detail.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
 }
 
 function attachCard(card) {
   card.setAttribute('role', 'button');
   card.setAttribute('tabindex', '0');
   card.setAttribute('aria-label', 'Open service: ' + card.dataset.title);
-  card.addEventListener('click', () => openCard(card));
+  card.addEventListener('click', () => {
+    window.location.href = 'services.html?service=' + encodeURIComponent(card.dataset.title);
+  });
   card.addEventListener('keydown', event => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
@@ -212,7 +221,15 @@ async function loadDatabaseServices() {
   const requestedService = new URLSearchParams(window.location.search).get('service');
   if (requestedService) {
     const requestedCard = cards.find(card => card.dataset.title === requestedService);
-    if (requestedCard) openCard(requestedCard);
+    if (requestedCard) {
+      document.body.classList.add('service-page');
+      const back = document.createElement('a');
+      back.className = 'service-back';
+      back.href = 'services.html';
+      back.textContent = '← Back to All Services';
+      document.querySelector('.top').append(back);
+      openCard(requestedCard);
+    }
   }
 }
 
