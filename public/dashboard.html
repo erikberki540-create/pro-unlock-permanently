@@ -872,7 +872,60 @@ body.route-page #accountArea > .top{margin-bottom:18px}
   function updateOrderPrice(){const option=orderServiceSelect?.selectedOptions?.[0];orderPriceLabel.textContent=option?.value?'$'+Number(option.dataset.price||0).toFixed(2)+' USD':'Choose a service'}
   orderServiceSelect?.addEventListener('change',updateOrderPrice);
   function statusPill(status){const pill=document.createElement('span');pill.className='order-status '+(status||'pending');pill.textContent=orderStatusLabel(status);return pill}
-  function showCustomerOrderDetail(order){customerOrderDetail.classList.remove('hidden');customerOrderDetail.replaceChildren();const heading=document.createElement('h3');heading.textContent='ORDER ID: #'+String(order.id).slice(0,8).toUpperCase();customerOrderDetail.append(heading);const service=document.createElement('p');service.className='order-detail-service';service.textContent=order.service_name||'—';customerOrderDetail.append(service);const line=(label,value)=>{const p=document.createElement('p'),b=document.createElement('strong');b.textContent=label+': ';p.append(b,document.createTextNode(String(value??'—')||'—'));customerOrderDetail.append(p)};line('Amount','
+  function showCustomerOrderDetail(order) {
+    customerOrderDetail.classList.remove('hidden');
+    customerOrderDetail.replaceChildren();
+    const heading=document.createElement('h3');
+    heading.textContent='ORDER ID: #'+String(order.id).slice(0,8).toUpperCase();
+    customerOrderDetail.append(heading);
+    const service=document.createElement('p');
+    service.className='order-detail-service';
+    service.textContent=order.service_name||'—';
+    customerOrderDetail.append(service);
+    const line=(label,value)=>{
+      const p=document.createElement('p'),b=document.createElement('strong');
+      b.textContent=label+': ';
+      p.append(b,document.createTextNode(String(value??'—')||'—'));
+      customerOrderDetail.append(p);
+    };
+    line('Amount','$'+Number(order.service_price||0).toFixed(2)+' USD');
+    line('Status',orderStatusLabel(order.status));
+    const timeline=document.createElement('div');
+    const timelineTitle=document.createElement('h4');
+    timelineTitle.textContent='Timeline';
+    timeline.append(timelineTitle);
+    const timelineLine=(label,value)=>{
+      const p=document.createElement('p');p.textContent=label+'  '+value;timeline.append(p);
+    };
+    timelineLine('Submitted',displayDate(order.created_at));
+    timelineLine('Replied','—');
+    timelineLine('Processing',order.status==='processing'?'In progress':'—');
+    customerOrderDetail.append(timeline);
+    const inputs=document.createElement('div');
+    const inputsTitle=document.createElement('h4');
+    inputsTitle.textContent='Order Inputs';
+    inputs.append(inputsTitle);
+    const inputLabel=document.createElement('p');
+    const inputName=document.createElement('strong');
+    inputName.textContent='IMEI / Serial Number';
+    inputLabel.append(inputName);
+    const inputValue=document.createElement('p');
+    inputValue.textContent=order.device_identifier||'—';
+    inputs.append(inputLabel,inputValue);
+    if(order.device_model){const model=document.createElement('p');model.textContent='Device Model: '+order.device_model;inputs.append(model);}
+    customerOrderDetail.append(inputs);
+    const reply=document.createElement('div');
+    const replyTitle=document.createElement('h4');
+    replyTitle.textContent='Reply';
+    const replyValue=document.createElement('p');
+    replyValue.textContent='—';
+    reply.append(replyTitle,replyValue);
+    customerOrderDetail.append(reply);
+    const note=document.createElement('p');
+    note.className='muted';
+    note.textContent=order.status==='cancelled'?'This order has been cancelled.':order.status==='completed'?'The administrator marked this order completed.':'Success means your order was received and saved. The service result will appear in Reply when available.';
+    customerOrderDetail.append(note);
+  }
   async function loadCustomerOrders(){if(!supabase||!customerOrdersBox)return;customerOrdersBox.innerHTML='<tr><td colspan="6">Loading orders…</td></tr>';const {data:sessionData}=await supabase.auth.getSession();const session=sessionData?.session;if(!session){customerOrdersBox.innerHTML='<tr><td colspan="6">Please sign in to view your orders.</td></tr>';return}const {data,error}=await supabase.from('orders').select('id,service_name,service_price,device_identifier,device_model,notes,status,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false});if(error){customerOrdersBox.textContent='Could not load orders: '+error.message;return}const orders=data||[];customerOrdersBox.replaceChildren();if(!orders.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.className='muted';td.textContent='No orders submitted yet.';tr.append(td);customerOrdersBox.append(tr)}else orders.forEach(order=>{const tr=document.createElement('tr'),values=[orderStatusLabel(order.status),order.id.slice(0,8).toUpperCase(),order.service_name,'$'+Number(order.service_price||0).toFixed(2)+' USD',order.device_identifier||'—',displayDate(order.created_at)];values.forEach((value,i)=>{const td=document.createElement('td');if(i===0)td.append(statusPill(order.status));else td.textContent=String(value??'');tr.append(td)});tr.tabIndex=0;tr.style.cursor='pointer';tr.addEventListener('click',()=>showCustomerOrderDetail(order));tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showCustomerOrderDetail(order)}});customerOrdersBox.append(tr)});const counts={pending:0,processing:0,completed:0,cancelled:0};orders.forEach(o=>{if(counts[o.status]!==undefined)counts[o.status]++});document.querySelector('#statReady').textContent=counts.pending;document.querySelector('#statProcessing').textContent=counts.processing;document.querySelector('#statSuccess').textContent=counts.completed;document.querySelector('#statCancelled').textContent=counts.cancelled;document.querySelector('#statTotal').textContent=orders.length}
   document.querySelector('#customerOrderForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!supabase){orderFormMessage.textContent='Order service is not configured.';return}const selected=orderServiceSelect.selectedOptions[0],identifier=document.querySelector('#orderDevice').value.trim();if(!selected?.value||!identifier){orderFormMessage.textContent='Choose a service and enter the device IMEI or serial number.';return}const {data:userData,error:userError}=await supabase.auth.getUser();if(userError||!userData?.user){orderFormMessage.textContent='Please sign in again before submitting an order.';return}const payload={user_id:userData.user.id,service_id:selected.value,service_name:selected.dataset.name,service_price:Number(selected.dataset.price),device_identifier:identifier,device_model:document.querySelector('#orderModel').value.trim()||null,notes:document.querySelector('#orderNotes').value.trim()||null,status:'pending'};const button=document.querySelector('#submitOrderBtn');button.disabled=true;button.textContent='Submitting…';const {error}=await supabase.from('orders').insert(payload);button.disabled=false;button.textContent='Submit Order';if(error){orderFormMessage.textContent='Order was not saved: '+error.message;return}document.querySelector('#customerOrderForm').reset();updateOrderPrice();orderFormMessage.textContent='Success! Your order was received and saved.';await loadCustomerOrders();showCustomerPage('historyPage')});
   document.querySelector('#refreshOrdersBtn')?.addEventListener('click',loadCustomerOrders);
