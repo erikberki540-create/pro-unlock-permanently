@@ -194,7 +194,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
       </button>
       <div class="account-dropdown" id="accountDropdown" role="menu">
         <div class="menu-balance" id="dropdownAccountEmail">Signed-in account</div>
-        <a href="/dashboard.html" data-account-page="dashboardPage" role="menuitem">◉ &nbsp; Dashboard</a>
+        <a href="#dashboardPage" data-account-page="dashboardPage" role="menuitem">◉ &nbsp; Dashboard</a>
         <a href="/place-order.html" data-account-page="orderPage" role="menuitem">＋ &nbsp; Place Orders</a>
         <a href="#historyPage" data-account-page="historyPage" role="menuitem">▣ &nbsp; Order History</a>
         <a href="#statementPage" data-account-page="statementPage" role="menuitem">▤ &nbsp; Statement</a>
@@ -532,7 +532,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
   // Attach navigation directly to each real menu item and portal button.
   // This avoids relying on a delegated click target inside the account dropdown.
   function navigateCustomerPage(pageId, event) {
-    if (pageId === 'dashboardPage' || pageId === 'orderPage') {
+    if (pageId === 'orderPage') {
       if (event) { event.preventDefault(); event.stopPropagation(); }
       window.location.assign(pageId === 'dashboardPage' ? '/dashboard.html' : '/place-order.html');
       return;
