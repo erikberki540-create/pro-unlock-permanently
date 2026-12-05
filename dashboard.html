@@ -565,7 +565,7 @@ body.route-page #accountArea > .top{margin-bottom:18px}
   });
 
   function openPageFromHash() {
-    const pageId = routePageId || window.location.hash.slice(1);
+    const pageId = window.location.hash.slice(1) || routePageId;
     const page = document.getElementById(pageId);
     if (page?.classList.contains('customer-page')) showCustomerPage(pageId);
   }
