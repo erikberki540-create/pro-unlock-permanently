@@ -58,26 +58,15 @@ body{background:radial-gradient(ellipse at 50% -8%,#32115b 0,transparent 42%),ra
 <article class="card" data-category="imei" data-title="Apple Sales District"><div class="meta"><span class="tag">IMEI CHECK</span><span class="instant">Instant</span></div><h2>Apple Sales District</h2><p>Regional sales-district information lookup.</p><div class="price">USD quote required</div><div class="open">VIEW SERVICE →</div></article>
 <article class="card" data-category="imei" data-title="Blacklist / Carrier / SIM-Lock Check"><div class="meta"><span class="tag">IMEI CHECK</span><span class="instant">Instant</span></div><h2>Blacklist / Carrier / SIM-Lock Check</h2><p>Device status lookup through a supported information provider.</p><div class="price">USD quote required</div><div class="open">VIEW SERVICE →</div></article>
 </div><div id="empty" class="empty">No services match your search.</div>
-<div class="detail" id="detail" aria-live="polite"><div class="detail-head"><div><div class="eyebrow" id="detailTag">SERVICE DETAILS</div><h2 id="detailTitle"></h2></div><button class="close" id="closeDetail" type="button">Close ✕</button></div><p id="detailDescription"></p><div class="detail-price" id="detailPrice"></div><form id="requestForm"><label id="serialLabel" for="deviceId">Enter Serial Number / IMEI</label><input id="deviceId" name="deviceId" required maxlength="40" placeholder="Enter your device serial number or IMEI"><label for="model">Device model</label><input id="model" name="model" maxlength="100" placeholder="e.g. iPhone 14 Pro"><label for="notes">Additional information (optional)</label><textarea id="notes" name="notes" maxlength="1000" placeholder="Add any details relevant to this service"></textarea><button class="submit" type="submit">Submit service request</button></form><div class="notice" id="formMessage">This form is a service-request interface. It does not perform an unlock or live database check until a provider and order processing are connected. Never enter your Apple ID password or verification codes.</div></div></section></div>
+<div class="detail" id="detail" aria-live="polite"><div class="detail-head"><div><div class="eyebrow" id="detailTag">SERVICE DETAILS</div><h2 id="detailTitle"></h2></div><button class="close" id="closeDetail" type="button">Close ✕</button></div><p id="detailDescription"></p><div class="detail-price" id="detailPrice"></div><form id="requestForm"><label id="serialLabel" for="deviceId">Enter Serial Number / IMEI</label><input id="deviceId" name="deviceId" required maxlength="40" placeholder="Enter your device serial number or IMEI"><label for="model">Device model</label><input id="model" name="model" maxlength="100" placeholder="e.g. iPhone 14 Pro"><label for="notes">Additional information (optional)</label><textarea id="notes" name="notes" maxlength="1000" placeholder="Add any details relevant to this service"></textarea><label class="terms-row"><input id="termsAccepted" type="checkbox" required> I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms and Conditions</a></label><button class="submit" type="submit">PLACE AN ORDER</button></form><div class="notice" id="formMessage">This form is a service-request interface. It does not perform an unlock or live database check until a provider and order processing are connected. Never enter your Apple ID password or verification codes.</div>
+<div class="detail-extra">
+  <div class="info-panel"><div class="eyebrow">SERVICE GUARANTEE</div><ul><li>Api Process</li><li>Register an account before submit</li><li>Working on business days only</li><li>Unlock guaranteed</li><li>No cancellation allowed</li></ul></div>
+  <div class="info-panel"><div class="eyebrow">RESOURCE</div><p>Manage your tools and account from this resource access hub</p><a class="submit tool-download" href="https://mega.nz/folder/BF90mDwQ#s2nFiR_jNsUyVmr9ijBFnQ" target="_blank" rel="noopener">Tool Download</a></div>
+</div>
+</div></section></div>
 </div>
 
 <section class="resource-sections" aria-label="Service information">
-  <div class="info-panel">
-    <div class="eyebrow">SERVICE GUARANTEE</div>
-    <ul>
-      <li>Api Process</li>
-      <li>Register an account before submit</li>
-      <li>Working on business days only</li>
-      <li>Unlock guaranteed</li>
-      <li>No cancellation allowed</li>
-    </ul>
-  </div>
-  <div class="info-panel">
-    <div class="eyebrow">RESOURCE</div>
-    <p>Manage your tools and account from this resource access hub</p>
-    <a class="submit tool-download" href="https://mega.nz/folder/BF90mDwQ#s2nFiR_jNsUyVmr9ijBFnQ" target="_blank" rel="noopener">Tool Download</a>
-    <p class="resource-note">Download destination will be activated after the exact Mega folder link is confirmed.</p>
-  </div>
   <div class="info-panel full">
     <div class="eyebrow">SUPPORTED IPAD MODELS</div>
     <p>Compatibility varies by service and iPad generation. Check the exact model number and iPadOS version in the selected service details before submitting a request.</p>
@@ -88,7 +77,7 @@ body{background:radial-gradient(ellipse at 50% -8%,#32115b 0,transparent 42%),ra
   </div>
 </section>
 <style>
-.resource-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0 0}
+.resource-sections{display:grid;grid-template-columns:1fr;gap:16px;margin:24px 0 0}.detail-extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px;padding-top:20px;border-top:1px solid #49306e}.terms-row{display:flex!important;align-items:center;gap:9px;margin:16px 0 4px!important;font-weight:500!important}.terms-row input{width:auto!important;accent-color:#8c35ff}.terms-row a{color:#c69aff}.detail .info-panel{border-radius:11px}.detail .info-panel p{margin-bottom:12px}.detail .info-panel ul{margin-bottom:0}
 .info-panel{padding:20px;border:1px solid #49306e;border-radius:15px;background:linear-gradient(145deg,#17132b,#0d1020);color:#e8e0f7}
 .info-panel p,.info-panel li{color:#b9afd0;font-size:13px;line-height:1.7}
 .info-panel ul{margin:12px 0 0;padding-left:20px}
@@ -97,7 +86,7 @@ body{background:radial-gradient(ellipse at 50% -8%,#32115b 0,transparent 42%),ra
 .warning-panel .eyebrow{color:#e3bd83}
 .resource-note{font-size:12px!important;color:#9e91b9!important}
 .tool-download{display:inline-block;text-decoration:none}
-@media(max-width:650px){.resource-sections{grid-template-columns:1fr}.info-panel.full{grid-column:auto}}
+@media(max-width:650px){.resource-sections{grid-template-columns:1fr}.detail-extra{grid-template-columns:1fr}.info-panel.full{grid-column:auto}}
 </style>
 
 <script type="module">
@@ -256,6 +245,10 @@ document.querySelector('#requestForm').addEventListener('submit', async event =>
     device_model: document.querySelector('#model').value.trim() || null,
     notes: document.querySelector('#notes').value.trim() || null
   };
+  if (!document.querySelector('#termsAccepted').checked) {
+    message.textContent = 'Pred odoslaním musíš súhlasiť s Terms and Conditions.';
+    return;
+  }
   if (!payload.device_identifier) {
     message.textContent = 'Vyplň IMEI alebo sériové číslo.';
     return;
