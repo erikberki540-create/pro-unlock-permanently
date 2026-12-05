@@ -482,7 +482,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
   }
   const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-  const routePageId = location.pathname.endsWith('/dashboard.html') ? 'dashboardPage' : (location.pathname.endsWith('/place-order.html') ? 'orderPage' : null);
+  const routePageId = location.pathname.endsWith('/place-order.html') ? 'orderPage' : 'dashboardPage';
   const authArea = document.querySelector('#authArea');
   const accountArea = document.querySelector('#accountArea');
   const adminArea = document.querySelector('#adminArea');
@@ -796,12 +796,29 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
   });
 
   document.querySelector('#loginForm').addEventListener('submit', async (e) => {
-    e.preventDefault(); if (!supabase) return;
-    const { error } = await supabase.auth.signInWithPassword({
-      email: document.querySelector('#loginEmail').value.trim(),
-      password: document.querySelector('#loginPassword').value
-    });
-    if (error) say(error.message, true); else { say('Signed in successfully.'); await refreshSession(); }
+    e.preventDefault();
+    if (!supabase) {
+      say('Login unavailable: Supabase could not be initialized. Please refresh the page.', true);
+      return;
+    }
+    const submitButton = document.querySelector('#loginForm .auth-submit');
+    if (submitButton) submitButton.disabled = true;
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: document.querySelector('#loginEmail').value.trim(),
+        password: document.querySelector('#loginPassword').value
+      });
+      if (error) {
+        say(error.message, true);
+      } else {
+        say('Signed in successfully.');
+        await refreshSession();
+      }
+    } catch (error) {
+      say(error?.message || 'Login failed. Please try again.', true);
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+    }
   });
 
   document.querySelector('#logoutBtn').addEventListener('click', async () => {
