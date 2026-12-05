@@ -253,8 +253,19 @@ async function loadDatabaseServices() {
 }
 
 document.querySelector('#closeDetail').addEventListener('click', () => {
+  // A service opened from its own URL must return to the full catalogue.
+  if (document.body.classList.contains('service-page')) {
+    window.location.href = 'services.html';
+    return;
+  }
+
+  // When the detail is opened inline, hide it and return to its service card.
+  const previousCard = detail.previousElementSibling;
   detail.classList.remove('show');
   selectedService = null;
+  if (previousCard && previousCard.classList.contains('card')) {
+    previousCard.scrollIntoView({behavior:'smooth', block:'center'});
+  }
 });
 
 document.querySelector('#requestForm').addEventListener('submit', async event => {
