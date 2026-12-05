@@ -283,32 +283,72 @@ document.querySelector('#requestForm').addEventListener('submit', async event =>
     return;
   }
 
-  const payload = {
-    user_id: session.user.id,
-    service_id: selectedService?.id ? String(selectedService.id) : null,
-    service_name: selectedService?.name || document.querySelector('#detailTitle').textContent,
-    service_price: Number(selectedService?.price || 0),
-    device_identifier: document.querySelector('#deviceId').value.trim(),
-    device_model: document.querySelector('#model').value.trim() || null,
-    notes: document.querySelector('#notes').value.trim() || null,
-    status: 'pending'
-  };
   if (!document.querySelector('#termsAccepted').checked) {
     message.textContent = 'Pred odoslaním musíš súhlasiť s Terms and Conditions.';
     return;
   }
-  if (!payload.device_identifier) {
+
+  const deviceIdentifier = document.querySelector('#deviceId').value.trim();
+  if (!deviceIdentifier) {
     message.textContent = 'Vyplň IMEI alebo sériové číslo.';
     return;
   }
 
-  const { error } = await supabase.from('orders').insert(payload);
-  if (error) {
-    message.textContent = 'Objednávku sa nepodarilo uložiť: ' + error.message;
-    return;
+  // Static catalogue cards do not have a database service ID, so take their
+  // displayed price from the card. Database-backed cards use the exact DB price.
+  const visiblePrice = document.querySelector('#detailPrice').textContent || '';
+  const priceMatch = visiblePrice.replace(/,/g, '').match(/\$\s*(\d+(?:\.\d{1,2})?)/);
+  const servicePrice = selectedService?.price != null
+    ? Number(selectedService.price)
+    : (priceMatch ? Number(priceMatch[1]) : 0);
+
+  const payload = {
+    user_id: session.user.id,
+    service_id: selectedService?.id ? String(selectedService.id) : null,
+    service_name: selectedService?.name || document.querySelector('#detailTitle').textContent.trim(),
+    service_price: Number.isFinite(servicePrice) && servicePrice >= 0 ? servicePrice : 0,
+    device_identifier: deviceIdentifier,
+    device_model: document.querySelector('#model').value.trim() || null,
+    notes: document.querySelector('#notes').value.trim() || null,
+    status: 'pending'
+  };
+
+  const submitButton = document.querySelector('#requestForm button[type="submit"]');
+  const originalButtonText = submitButton.textContent;
+  submitButton.disabled = true;
+  submitButton.textContent = 'SAVING ORDER…';
+  try {
+    const { data: savedOrder, error } = await supabase
+      .from('orders')
+      .insert(payload)
+      .select('id,created_at')
+      .single();
+
+    if (error) {
+      message.textContent = 'Objednávka sa neuložila: ' + error.message +
+        ' | Skontroluj, či je v Supabase spustený súbor supabase/orders-and-service-policies.sql.';
+      return;
+    }
+    if (!savedOrder?.id) {
+      message.textContent = 'Supabase nepotvrdil uloženie objednávky. Skús to znova.';
+      return;
+    }
+
+    message.replaceChildren();
+    const confirmation = document.createElement('span');
+    confirmation.textContent = 'Objednávka bola uložená do tvojho účtu. ';
+    const historyLink = document.createElement('a');
+    historyLink.href = '/index.html#historyPage';
+    historyLink.textContent = 'Otvoriť Order History';
+    historyLink.style.cssText = 'color:#c69aff;font-weight:800;text-decoration:underline';
+    message.append(confirmation, historyLink);
+    document.querySelector('#requestForm').reset();
+  } catch (error) {
+    message.textContent = 'Chyba pri ukladaní objednávky: ' + (error?.message || 'Neznáma chyba.');
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = originalButtonText;
   }
-  message.innerHTML = 'Objednávka bola úspešne uložená do tvojho účtu. Nájdeš ju v <a href="index.html#historyPage">Order History</a>.';
-  document.querySelector('#requestForm').reset();
 });
 
 loadDatabaseServices().catch(error => console.error(error));
