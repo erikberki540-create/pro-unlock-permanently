@@ -191,7 +191,7 @@
     <section class="public-section" id="service-list">
       <h2>Service List</h2>
       <div class="public-grid" aria-label="Service categories">
-        <a class="service-list-link" href="/imei-check-demo.html" id="openPublicImeiCatalog">IMEI Service</a>
+        <a class="service-list-link" href="/services.html" id="openPublicImeiCatalog">IMEI Service</a>
         <a class="service-list-link" href="#authArea">Server Service</a>
         <a class="service-list-link" href="#authArea">Remote Service</a>
         <a class="service-list-link" href="#authArea">Service By Group</a>
@@ -551,7 +551,7 @@
       if (category === 'login') {
         openAccountForService();
       } else if (category === 'imei') {
-        window.location.href = '/imei-check-demo.html';
+        window.location.href = '/services.html';
       } else {
         window.location.href = `services.html?category=${encodeURIComponent(category)}`;
       }
