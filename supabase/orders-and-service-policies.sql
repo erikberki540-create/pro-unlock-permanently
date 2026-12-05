@@ -87,3 +87,14 @@ select
 where not exists (
   select 1 from public.services where lower(name) = lower('BestActivator 7.00')
 );
+
+-- Allow only authenticated admins to upload images to the existing service-images bucket.
+-- Storage has its own RLS policies; permissions on public.services do not grant file uploads.
+drop policy if exists "pro_unlock_admin_upload_service_images" on storage.objects;
+create policy "pro_unlock_admin_upload_service_images"
+on storage.objects for insert
+to authenticated
+with check (
+  bucket_id = 'service-images'
+  and (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+);
