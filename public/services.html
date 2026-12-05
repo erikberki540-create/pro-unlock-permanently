@@ -40,8 +40,20 @@ const cards=[...document.querySelectorAll('.card')],search=document.querySelecto
 let category='all';
 function filter(){let term=search.value.toLowerCase(),count=0;cards.forEach(c=>{let ok=(category==='all'||c.dataset.category===category)&&c.innerText.toLowerCase().includes(term);c.style.display=ok?'flex':'none';if(ok)count++});document.querySelector('#empty').style.display=count?'none':'block'}
 document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{category=b.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x.dataset.filter===category));filter()}));search.addEventListener('input',filter);
-cards.forEach(card=>card.addEventListener('click',()=>{let title=card.dataset.title,cat=card.dataset.category;document.querySelector('#detailTitle').textContent=title;document.querySelector('#detailTag').textContent=cat==='imei'?'IMEI CHECK':cat==='carrier'?'CARRIER UNLOCK':'BYPASS';document.querySelector('#detailDescription').textContent=card.querySelector('p').textContent;let label=cat==='imei'&&/serial/i.test(title)?'Enter Serial Number':cat==='imei'?'Enter IMEI / Serial Number':'Enter Serial Number / IMEI';document.querySelector('#serialLabel').textContent=label;document.querySelector('#deviceId').placeholder=label;document.querySelector('#formMessage').textContent='This is a service-request form. Processing is not connected yet. Never enter your Apple ID password or verification codes.';detail.classList.add('show');detail.scrollIntoView({behavior:'smooth',block:'start'})}));
+cards.forEach(card=>card.addEventListener('click',()=>{let title=card.dataset.title,cat=card.dataset.category;document.querySelector('#detailTitle').textContent=title;document.querySelector('#detailTag').textContent=cat==='imei'?'IMEI CHECK':cat==='carrier'?'CARRIER UNLOCK':'BYPASS';document.querySelector('#detailDescription').textContent=card.querySelector('p').textContent;let label=cat==='imei'&&/serial/i.test(title)?'Enter Serial Number':cat==='imei'?'Enter IMEI / Serial Number':'Enter Serial Number / IMEI';document.querySelector('#serialLabel').textContent=label;document.querySelector('#deviceId').placeholder=label;document.querySelector('#formMessage').textContent='This is a service-request form. Processing is not connected yet. Never enter your Apple ID password or verification codes.';detail.classList.add('show')}));
 document.querySelector('#closeDetail').addEventListener('click',()=>detail.classList.remove('show'));
 document.querySelector('#requestForm').addEventListener('submit',e=>{e.preventDefault();document.querySelector('#formMessage').textContent='Your details are filled in, but online order submission is not connected yet. Please contact the administrator before sending payment.'});
+</script>
+
+<style id="catalog-snowfall-styles">
+  #snowfall{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9999}
+  #snowfall .snowflake{position:absolute;top:-18px;color:#fff;opacity:var(--opacity,.8);font-size:var(--size);filter:drop-shadow(0 0 4px rgba(220,235,255,.55));animation:snowfall-drop var(--duration) linear var(--delay) infinite;will-change:transform}
+  #snowfall .snowflake.soft{color:#dce8ff;filter:blur(.35px) drop-shadow(0 0 7px rgba(190,210,255,.45))}
+  @keyframes snowfall-drop{0%{transform:translate3d(0,-8vh,0) rotate(0deg)}50%{transform:translate3d(calc(var(--drift)*.45),52vh,0) rotate(180deg)}100%{transform:translate3d(var(--drift),112vh,0) rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){#snowfall{display:none}}
+</style>
+<div id="snowfall" aria-hidden="true"></div>
+<script id="snowfall-script">
+(()=>{if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const layer=document.getElementById('snowfall');if(!layer)return;for(let i=0;i<115;i++){const f=document.createElement('span');f.className='snowflake';f.textContent=Math.random()>.35?'❄':'✧';if(Math.random()>.55)f.classList.add('soft');f.style.left=Math.random()*100+'%';f.style.setProperty('--size',(5+Math.random()*13)+'px');f.style.setProperty('--duration',(8+Math.random()*15)+'s');f.style.setProperty('--delay',(-Math.random()*22)+'s');f.style.setProperty('--drift',((Math.random()*150)-75)+'px');f.style.setProperty('--opacity',(0.35+Math.random()*.6).toFixed(2));layer.appendChild(f)}})();
 </script>
 </body></html>
