@@ -858,13 +858,123 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
 
 
   const orderServiceSelect=document.querySelector('#orderService'),orderPriceLabel=document.querySelector('#orderPrice'),customerOrdersBox=document.querySelector('#customerOrders'),customerOrderDetail=document.querySelector('#customerOrderDetail'),orderFormMessage=document.querySelector('#orderFormMessage');
-  const orderStatusLabel=status=>({pending:'Ready',processing:'Processing',completed:'Success',cancelled:'Cancelled'}[status]||'Pending');
+  const orderStatusLabel=status=>({pending:'Success',processing:'Processing',completed:'Success',cancelled:'Cancelled'}[status]||'Pending');
   const displayDate=value=>value?new Date(value).toLocaleString():'—';
   function updateOrderServiceOptions(services){if(!orderServiceSelect)return;const previous=orderServiceSelect.value;orderServiceSelect.replaceChildren(new Option('Choose a service',''));(services||[]).forEach(service=>{const option=new Option(service.name,service.id);option.dataset.name=service.name;option.dataset.price=String(service.price);orderServiceSelect.add(option)});if(services?.some(service=>String(service.id)===previous))orderServiceSelect.value=previous;updateOrderPrice()}
   function updateOrderPrice(){const option=orderServiceSelect?.selectedOptions?.[0];orderPriceLabel.textContent=option?.value?'$'+Number(option.dataset.price||0).toFixed(2)+' USD':'Choose a service'}
   orderServiceSelect?.addEventListener('change',updateOrderPrice);
   function statusPill(status){const pill=document.createElement('span');pill.className='order-status '+(status||'pending');pill.textContent=orderStatusLabel(status);return pill}
-  function showCustomerOrderDetail(order){customerOrderDetail.classList.remove('hidden');customerOrderDetail.replaceChildren();const h=document.createElement('h3');h.textContent=order.service_name+' · '+orderStatusLabel(order.status);customerOrderDetail.append(h);const line=(label,value)=>{const p=document.createElement('p'),b=document.createElement('strong');b.textContent=label+': ';p.append(b,document.createTextNode(String(value??'—')||'—'));customerOrderDetail.append(p)};line('Order ID',order.id);line('Price','$'+Number(order.service_price||0).toFixed(2)+' USD');line('Device identifier',order.device_identifier);line('Device model',order.device_model);line('Submitted',displayDate(order.created_at));line('Additional information',order.notes);const note=document.createElement('p');note.className='muted';note.textContent=order.status==='completed'?'The administrator marked this order completed.':order.status==='cancelled'?'This order has been cancelled.':'Your request has been saved and is awaiting service processing.';customerOrderDetail.append(note)}
+  function showCustomerOrderDetail(order){customerOrderDetail.classList.remove('hidden');customerOrderDetail.replaceChildren();const heading=document.createElement('h3');heading.textContent='ORDER ID: #'+String(order.id).slice(0,8).toUpperCase();customerOrderDetail.append(heading);const service=document.createElement('p');service.className='order-detail-service';service.textContent=order.service_name||'—';customerOrderDetail.append(service);const line=(label,value)=>{const p=document.createElement('p'),b=document.createElement('strong');b.textContent=label+': ';p.append(b,document.createTextNode(String(value??'—')||'—'));customerOrderDetail.append(p)};line('Amount','
+  async function loadCustomerOrders(){if(!supabase||!customerOrdersBox)return;customerOrdersBox.innerHTML='<tr><td colspan="6">Loading orders…</td></tr>';const {data:sessionData}=await supabase.auth.getSession();const session=sessionData?.session;if(!session){customerOrdersBox.innerHTML='<tr><td colspan="6">Please sign in to view your orders.</td></tr>';return}const {data,error}=await supabase.from('orders').select('id,service_name,service_price,device_identifier,device_model,notes,status,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false});if(error){customerOrdersBox.textContent='Could not load orders: '+error.message;return}const orders=data||[];customerOrdersBox.replaceChildren();if(!orders.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.className='muted';td.textContent='No orders submitted yet.';tr.append(td);customerOrdersBox.append(tr)}else orders.forEach(order=>{const tr=document.createElement('tr'),values=[orderStatusLabel(order.status),order.id.slice(0,8).toUpperCase(),order.service_name,'$'+Number(order.service_price||0).toFixed(2)+' USD',order.device_identifier||'—',displayDate(order.created_at)];values.forEach((value,i)=>{const td=document.createElement('td');if(i===0)td.append(statusPill(order.status));else td.textContent=String(value??'');tr.append(td)});tr.tabIndex=0;tr.style.cursor='pointer';tr.addEventListener('click',()=>showCustomerOrderDetail(order));tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showCustomerOrderDetail(order)}});customerOrdersBox.append(tr)});const counts={pending:0,processing:0,completed:0,cancelled:0};orders.forEach(o=>{if(counts[o.status]!==undefined)counts[o.status]++});document.querySelector('#statReady').textContent=counts.pending;document.querySelector('#statProcessing').textContent=counts.processing;document.querySelector('#statSuccess').textContent=counts.completed;document.querySelector('#statCancelled').textContent=counts.cancelled;document.querySelector('#statTotal').textContent=orders.length}
+  document.querySelector('#customerOrderForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!supabase){orderFormMessage.textContent='Order service is not configured.';return}const selected=orderServiceSelect.selectedOptions[0],identifier=document.querySelector('#orderDevice').value.trim();if(!selected?.value||!identifier){orderFormMessage.textContent='Choose a service and enter the device IMEI or serial number.';return}const {data:userData,error:userError}=await supabase.auth.getUser();if(userError||!userData?.user){orderFormMessage.textContent='Please sign in again before submitting an order.';return}const payload={user_id:userData.user.id,service_id:selected.value,service_name:selected.dataset.name,service_price:Number(selected.dataset.price),device_identifier:identifier,device_model:document.querySelector('#orderModel').value.trim()||null,notes:document.querySelector('#orderNotes').value.trim()||null,status:'pending'};const button=document.querySelector('#submitOrderBtn');button.disabled=true;button.textContent='Submitting…';const {error}=await supabase.from('orders').insert(payload);button.disabled=false;button.textContent='Submit Order';if(error){orderFormMessage.textContent='Order was not saved: '+error.message;return}document.querySelector('#customerOrderForm').reset();updateOrderPrice();orderFormMessage.textContent='Success! Your order was received and saved.';await loadCustomerOrders();showCustomerPage('historyPage')});
+  document.querySelector('#refreshOrdersBtn')?.addEventListener('click',loadCustomerOrders);
+  async function loadAdminOrders(){const output=document.querySelector('#adminOrders');if(!supabase||!output||adminArea.classList.contains('hidden'))return;output.textContent='Loading orders…';const {data,error}=await supabase.from('orders').select('id,service_name,service_price,device_identifier,status,created_at').order('created_at',{ascending:false}).limit(100);if(error){output.textContent='Could not load orders: '+error.message;return}output.replaceChildren();if(!data?.length){output.textContent='No customer orders yet.';return}data.forEach(order=>{const row=document.createElement('div');row.className='admin-order-row';const info=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('div');title.textContent=order.service_name+' · '+orderStatusLabel(order.status);detail.className='muted';detail.textContent=order.id.slice(0,8).toUpperCase()+' · '+order.device_identifier+' · $'+Number(order.service_price||0).toFixed(2)+' · '+displayDate(order.created_at);info.append(title,detail);const select=document.createElement('select');[['pending','Ready'],['processing','Processing'],['completed','Success'],['cancelled','Cancelled']].forEach(([v,l])=>select.add(new Option(l,v)));select.value=order.status;select.setAttribute('aria-label','Update order status');select.addEventListener('change',async()=>{const newStatus=select.value;select.disabled=true;const {error:updateError}=await supabase.from('orders').update({status:newStatus}).eq('id',order.id);select.disabled=false;if(updateError){say('Could not update order: '+updateError.message,true);select.value=order.status;return}say('Order status updated.');await loadAdminOrders();await loadCustomerOrders()});row.append(info,select);output.append(row)})}
+
+  function resetServiceForm() {
+    editingServiceId = null;
+    document.querySelector('#serviceForm').reset();
+    selectedServiceImage = null;
+    currentServiceImageUrl = '';
+    serviceImagePreview.removeAttribute('src');
+    serviceImagePreview.style.display = 'none';
+    document.querySelector('#saveServiceBtn').textContent = 'Add service';
+    document.querySelector('#cancelEditBtn').classList.add('hidden');
+  }
+
+  document.querySelector('#serviceForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      name: document.querySelector('#serviceName').value.trim(),
+      description: document.querySelector('#serviceDescription').value.trim() || null,
+      price: Number(document.querySelector('#servicePrice').value)
+    };
+    if (!payload.name || !Number.isFinite(payload.price) || payload.price < 0) {
+      say('Enter a service name and a valid non-negative price.', true); return;
+    }
+    if (selectedServiceImage) {
+      const extension = selectedServiceImage.type === 'image/png' ? 'png' :
+        selectedServiceImage.type === 'image/webp' ? 'webp' : 'jpg';
+      const imagePath = `${crypto.randomUUID()}.${extension}`;
+      const { error: uploadError } = await supabase.storage
+        .from('service-images')
+        .upload(imagePath, selectedServiceImage, { upsert: false, contentType: selectedServiceImage.type });
+      if (uploadError) { say(uploadError.message, true); return; }
+      const { data: publicUrlData } = supabase.storage.from('service-images').getPublicUrl(imagePath);
+      payload.image_url = publicUrlData.publicUrl;
+    } else if (editingServiceId) {
+      payload.image_url = currentServiceImageUrl || null;
+    }
+
+    const result = editingServiceId
+      ? await supabase.from('services').update(payload).eq('id', editingServiceId)
+      : await supabase.from('services').insert(payload);
+    if (result.error) { say(result.error.message, true); return; }
+    say(editingServiceId ? 'Service updated.' : 'Service added.');
+    resetServiceForm();
+    await loadServices();
+  });
+
+  document.querySelector('#cancelEditBtn').addEventListener('click', resetServiceForm);
+
+  document.querySelector('#loadUsersBtn').addEventListener('click', async () => {
+    const output = document.querySelector('#usersOutput');
+    output.textContent = 'Loading…';
+    const { data, error } = await supabase.from('profiles').select('first_name,last_name,city,phone,created_at').order('created_at', {ascending:false});
+    if (error) { output.textContent = error.message; return; }
+    const table = document.createElement('table');
+    table.innerHTML = '<thead><tr><th>Name</th><th>City</th><th>Phone</th><th>Joined</th></tr></thead>';
+    const tbody = document.createElement('tbody');
+    for (const p of data || []) {
+      const tr = document.createElement('tr');
+      for (const value of [`${p.first_name} ${p.last_name}`, p.city, p.phone, new Date(p.created_at).toLocaleDateString()]) {
+        const td = document.createElement('td'); td.textContent = value || ''; tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody); output.replaceChildren(table);
+  });
+
+  if (supabase) {
+    let refreshQueued = false;
+    supabase.auth.onAuthStateChange(() => {
+      if (refreshQueued) return;
+      refreshQueued = true;
+      queueMicrotask(() => { refreshQueued = false; refreshSession().catch(error => say(error.message || 'Session refresh failed.', true)); });
+    });
+    refreshSession().catch(error => say(error.message || 'Session refresh failed.', true));
+  }
+</script>
+
+<style id="snowfall-styles">
+  #snowfall{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:999}
+  #snowfall .snowflake{position:absolute;top:-12px;color:#fff;opacity:.72;font-size:var(--size);text-shadow:0 0 7px rgba(255,255,255,.55);animation:snowfall-drop var(--duration) linear var(--delay) infinite;will-change:transform}
+  @keyframes snowfall-drop{0%{transform:translate3d(0,-5vh,0) rotate(0deg)}100%{transform:translate3d(var(--drift),110vh,0) rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){#snowfall{display:none}}
+</style>
+<div id="snowfall" aria-hidden="true"></div>
+<script id="snowfall-script">
+  (() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const layer = document.getElementById('snowfall');
+    if (!layer) return;
+    const count = 105;
+    for (let i = 0; i < count; i++) {
+      const flake = document.createElement('span');
+      flake.className = 'snowflake';
+      flake.textContent = Math.random() > .35 ? '❄' : '✧';
+      flake.style.left = (Math.random() * 100) + '%';
+      flake.style.setProperty('--size', (5 + Math.random() * 12) + 'px');
+      flake.style.setProperty('--duration', (9 + Math.random() * 13) + 's');
+      flake.style.setProperty('--delay', (-Math.random() * 22) + 's');
+      flake.style.setProperty('--drift', ((Math.random() * 130) - 65) + 'px');
+      layer.appendChild(flake);
+    }
+  })();
+</script>
+
+<style id="restore-original-hero">.hero{background-position:62% center!important;background-size:cover!important}.hero:after{display:none!important}@media(max-width:760px){.hero{min-height:345px!important;padding:40px 22px!important}.hero-copy{padding-bottom:0!important;max-width:560px!important}}</style>
+</body>
+</html>+Number(order.service_price||0).toFixed(2)+' USD');line('Status',orderStatusLabel(order.status));const timeline=document.createElement('div'),timelineTitle=document.createElement('h4');timelineTitle.textContent='Timeline';timeline.append(timelineTitle);const timelineLine=(label,value)=>{const p=document.createElement('p');p.textContent=label+'  '+value;timeline.append(p)};timelineLine('Submitted',displayDate(order.created_at));timelineLine('Replied','—');timelineLine('Processing',order.status==='processing'?'In progress':'—');customerOrderDetail.append(timeline);const inputs=document.createElement('div'),inputsTitle=document.createElement('h4');inputsTitle.textContent='Order Inputs';inputs.append(inputsTitle);const inputLabel=document.createElement('p'),inputValue=document.createElement('p'),strong=document.createElement('strong');strong.textContent='IMEI / Serial Number';inputLabel.append(strong);inputValue.textContent=order.device_identifier||'—';inputs.append(inputLabel,inputValue);if(order.device_model){const model=document.createElement('p');model.textContent='Device Model: '+order.device_model;inputs.append(model)}customerOrderDetail.append(inputs);const reply=document.createElement('div'),replyTitle=document.createElement('h4');replyTitle.textContent='Reply';const replyValue=document.createElement('p');replyValue.textContent='—';reply.append(replyTitle,replyValue);customerOrderDetail.append(reply);const note=document.createElement('p');note.className='muted';note.textContent=order.status==='cancelled'?'This order has been cancelled.':order.status==='completed'?'The administrator marked this order completed.':'Success means your order was successfully received and saved. The service result will appear in Reply when available.';customerOrderDetail.append(note)}
   async function loadCustomerOrders(){if(!supabase||!customerOrdersBox)return;customerOrdersBox.innerHTML='<tr><td colspan="6">Loading orders…</td></tr>';const {data:sessionData}=await supabase.auth.getSession();const session=sessionData?.session;if(!session){customerOrdersBox.innerHTML='<tr><td colspan="6">Please sign in to view your orders.</td></tr>';return}const {data,error}=await supabase.from('orders').select('id,service_name,service_price,device_identifier,device_model,notes,status,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false});if(error){customerOrdersBox.textContent='Could not load orders: '+error.message;return}const orders=data||[];customerOrdersBox.replaceChildren();if(!orders.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.className='muted';td.textContent='No orders submitted yet.';tr.append(td);customerOrdersBox.append(tr)}else orders.forEach(order=>{const tr=document.createElement('tr'),values=[orderStatusLabel(order.status),order.id.slice(0,8).toUpperCase(),order.service_name,'$'+Number(order.service_price||0).toFixed(2)+' USD',order.device_model||order.device_identifier,displayDate(order.created_at)];values.forEach((value,i)=>{const td=document.createElement('td');if(i===0)td.append(statusPill(order.status));else td.textContent=String(value??'');tr.append(td)});tr.tabIndex=0;tr.style.cursor='pointer';tr.addEventListener('click',()=>showCustomerOrderDetail(order));tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showCustomerOrderDetail(order)}});customerOrdersBox.append(tr)});const counts={pending:0,processing:0,completed:0,cancelled:0};orders.forEach(o=>{if(counts[o.status]!==undefined)counts[o.status]++});document.querySelector('#statReady').textContent=counts.pending;document.querySelector('#statProcessing').textContent=counts.processing;document.querySelector('#statSuccess').textContent=counts.completed;document.querySelector('#statCancelled').textContent=counts.cancelled;document.querySelector('#statTotal').textContent=orders.length}
   document.querySelector('#customerOrderForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!supabase){orderFormMessage.textContent='Order service is not configured.';return}const selected=orderServiceSelect.selectedOptions[0],identifier=document.querySelector('#orderDevice').value.trim();if(!selected?.value||!identifier){orderFormMessage.textContent='Choose a service and enter the device IMEI or serial number.';return}const {data:userData,error:userError}=await supabase.auth.getUser();if(userError||!userData?.user){orderFormMessage.textContent='Please sign in again before submitting an order.';return}const payload={user_id:userData.user.id,service_id:selected.value,service_name:selected.dataset.name,service_price:Number(selected.dataset.price),device_identifier:identifier,device_model:document.querySelector('#orderModel').value.trim()||null,notes:document.querySelector('#orderNotes').value.trim()||null,status:'pending'};const button=document.querySelector('#submitOrderBtn');button.disabled=true;button.textContent='Submitting…';const {error}=await supabase.from('orders').insert(payload);button.disabled=false;button.textContent='Submit Order';if(error){orderFormMessage.textContent='Order was not saved: '+error.message;return}document.querySelector('#customerOrderForm').reset();updateOrderPrice();orderFormMessage.textContent='Your order was submitted and saved. Its current status is Ready for processing.';await loadCustomerOrders();showCustomerPage('historyPage')});
   document.querySelector('#refreshOrdersBtn')?.addEventListener('click',loadCustomerOrders);
