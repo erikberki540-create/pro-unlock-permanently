@@ -65,6 +65,9 @@
 
     /* Customer dashboard: teal styling inspired by the supplied reference */
     .signed-in #accountArea{background:#fff;color:#164f50;border:1px solid #e3e8e8;border-radius:4px;padding:24px 18px;box-shadow:none;margin-top:22px}
+    /* Customer sections behave like separate portal pages, not content below the homepage. */
+    body.signed-in #home,body.signed-in .feature-strip{display:none!important}
+    body.signed-in #accountArea{margin-top:0;min-height:calc(100vh - 92px);border-radius:0}
     .signed-in #accountArea>.top{padding:0 10px 18px;border-bottom:1px solid #e5eaea}
     .signed-in #accountArea>.top h2{color:#087f7d}
     .signed-in #accountArea .muted{color:#668080}
@@ -448,11 +451,13 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     authArea.classList.add('hidden');
     document.body.style.overflow = '';
     document.body.classList.toggle('signed-in', !!session);
+    document.body.classList.toggle('customer-view', !!session);
     document.querySelector('.home-grid').classList.toggle('hidden', !!session);
     document.querySelector('.stats-footer').classList.toggle('hidden', !!session);
     accountArea.classList.toggle('hidden', !session);
     adminArea.classList.toggle('hidden', !session || session.user.app_metadata?.role !== 'admin');
     if (!session) {
+      document.body.classList.remove('customer-view');
       document.querySelector('#navState').textContent = 'CUSTOMER PORTAL';
       document.querySelector('#accountDropdown')?.classList.remove('open');
       document.querySelector('#accountMenuToggle')?.setAttribute('aria-expanded', 'false');
@@ -518,7 +523,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
         console.error('Order History load failed:', error);
       });
     }
-    accountArea?.scrollIntoView({behavior:'smooth', block:'start'});
+    document.body.classList.add('customer-view');
   }
 
   // One delegated handler covers menu links and portal buttons, even if the menu is re-rendered.
