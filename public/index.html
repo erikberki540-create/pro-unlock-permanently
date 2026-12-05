@@ -829,8 +829,14 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     document.querySelector('#cancelEditBtn').classList.add('hidden');
   }
 
-  document.querySelector('#serviceForm').addEventListener('submit', async (e) => {
+  const serviceForm = document.querySelector('#serviceForm');
+  const saveServiceBtn = document.querySelector('#saveServiceBtn');
+
+  serviceForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!supabase) { say('Database connection is not ready. Please refresh and try again.', true); return; }
+    if (saveServiceBtn.disabled) return;
+
     const payload = {
       name: document.querySelector('#serviceName').value.trim(),
       description: document.querySelector('#serviceDescription').value.trim() || null,
@@ -839,29 +845,59 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     if (!payload.name || !Number.isFinite(payload.price) || payload.price < 0) {
       say('Enter a service name and a valid non-negative price.', true); return;
     }
-    if (selectedServiceImage) {
-      const extension = selectedServiceImage.type === 'image/png' ? 'png' :
-        selectedServiceImage.type === 'image/webp' ? 'webp' : 'jpg';
-      const imagePath = `${crypto.randomUUID()}.${extension}`;
-      const { error: uploadError } = await supabase.storage
-        .from('service-images')
-        .upload(imagePath, selectedServiceImage, { upsert: false, contentType: selectedServiceImage.type });
-      if (uploadError) { say(uploadError.message, true); return; }
-      const { data: publicUrlData } = supabase.storage.from('service-images').getPublicUrl(imagePath);
-      payload.image_url = publicUrlData.publicUrl;
-    } else if (editingServiceId) {
-      payload.image_url = currentServiceImageUrl || null;
+
+    const originalButtonText = saveServiceBtn.textContent;
+    saveServiceBtn.disabled = true;
+    saveServiceBtn.textContent = selectedServiceImage ? 'Uploading image…' : 'Saving…';
+    try {
+      if (selectedServiceImage) {
+        const extensionByType = {
+          'image/jpeg': 'jpg',
+          'image/png': 'png',
+          'image/webp': 'webp'
+        };
+        const extension = extensionByType[selectedServiceImage.type];
+        if (!extension || selectedServiceImage.size > 5 * 1024 * 1024) {
+          throw new Error('Choose a JPG, PNG or WEBP image up to 5 MB.');
+        }
+
+        // Use a fallback ID for browsers where crypto.randomUUID is unavailable.
+        const uniqueId = (window.crypto && typeof window.crypto.randomUUID === 'function')
+          ? window.crypto.randomUUID()
+          : 'service-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+        const imagePath = uniqueId + '.' + extension;
+        const { data: uploadedImage, error: uploadError } = await supabase.storage
+          .from('service-images')
+          .upload(imagePath, selectedServiceImage, {
+            upsert: false,
+            contentType: selectedServiceImage.type,
+            cacheControl: '3600'
+          });
+        if (uploadError) throw new Error('Image upload failed: ' + uploadError.message);
+
+        const { data: publicUrlData } = supabase.storage.from('service-images').getPublicUrl(uploadedImage.path);
+        if (!publicUrlData?.publicUrl) throw new Error('The image was uploaded, but its public URL could not be created.');
+        payload.image_url = publicUrlData.publicUrl;
+      } else if (editingServiceId) {
+        payload.image_url = currentServiceImageUrl || null;
+      }
+
+      if (!editingServiceId) payload.active = true;
+
+      const result = editingServiceId
+        ? await supabase.from('services').update(payload).eq('id', editingServiceId)
+        : await supabase.from('services').insert(payload);
+      if (result.error) throw new Error('Service save failed: ' + result.error.message);
+
+      say(editingServiceId ? 'Service updated with its image.' : 'Service added with its image.');
+      resetServiceForm();
+      await loadServices();
+    } catch (error) {
+      say(error?.message || 'The service could not be saved. Please try again.', true);
+    } finally {
+      saveServiceBtn.disabled = false;
+      saveServiceBtn.textContent = originalButtonText;
     }
-
-    if (!editingServiceId) payload.active = true;
-
-    const result = editingServiceId
-      ? await supabase.from('services').update(payload).eq('id', editingServiceId)
-      : await supabase.from('services').insert(payload);
-    if (result.error) { say(result.error.message, true); return; }
-    say(editingServiceId ? 'Service updated.' : 'Service added.');
-    resetServiceForm();
-    await loadServices();
   });
 
   document.querySelector('#cancelEditBtn').addEventListener('click', resetServiceForm);
