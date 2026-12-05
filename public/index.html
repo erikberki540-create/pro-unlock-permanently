@@ -557,7 +557,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
   });
 
   function openPageFromHash() {
-    const pageId = routePageId || window.location.hash.slice(1);
+    const pageId = window.location.hash.slice(1) || routePageId;
     const page = document.getElementById(pageId);
     if (page?.classList.contains('customer-page')) showCustomerPage(pageId);
   }
