@@ -550,7 +550,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
   // Attach navigation directly to each real menu item and portal button.
   // This avoids relying on a delegated click target inside the account dropdown.
   function navigateCustomerPage(pageId, event) {
-    if (pageId === 'orderPage') {
+    if (pageId === 'dashboardPage' || pageId === 'orderPage') {
       if (event) { event.preventDefault(); event.stopPropagation(); }
       window.location.assign(pageId === 'dashboardPage' ? '/dashboard.html' : '/place-order.html');
       return;
