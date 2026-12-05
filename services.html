@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IMEI Service | PRO UNLOCK PERMANENTLY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080d12;--panel:#111923;--line:#293b3a;--muted:#adbdb9;--purple:#8b35ff;--white:#f7f5ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 82% 0%,#20352f 0,transparent 35%),radial-gradient(ellipse at 10% 12%,#3b2027 0,transparent 27%),linear-gradient(180deg,#080d12,#090b12 55%,#0b1014);color:var(--white);font-family:Inter,Arial,sans-serif;min-height:100vh}
+a{color:inherit}.wrap{max-width:1320px;margin:auto;padding:0 22px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 0;border-bottom:1px solid #34413b;position:relative}.top:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,#a88a54,#a34a4a,#54836a,transparent)}.brand{font-size:21px;font-weight:900;letter-spacing:.02em}.brand span{color:#d0b477}.back{color:#e4d8bd;text-decoration:none;border:1px solid #756044;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:700;background:#17201d}
+.hero{padding:42px 0 25px}.eyebrow{color:#c9b17b;font-size:11px;letter-spacing:.2em;font-weight:800}.hero h1{font-size:clamp(30px,5vw,48px);margin:10px 0}.hero p{color:var(--muted);max-width:680px;line-height:1.7;margin:0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 26px}.search{flex:1;min-width:220px;padding:13px 15px;border:1px solid #333653;border-radius:10px;background:#0d1020;color:white;font:inherit}.filter{padding:11px 15px;border:1px solid #353653;border-radius:10px;background:#111426;color:#ddd5f4;cursor:pointer;font-weight:700}.filter.active,.filter:hover{background:#263c32;border-color:#b99a61;color:#fff}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:22px}.side,.card,.detail{background:linear-gradient(145deg,#17211f,#101720);border:1px solid var(--line);border-radius:15px}.side{padding:18px;height:max-content}.side h3{margin:0 0 12px;font-size:14px}.side button{display:block;width:100%;text-align:left;padding:11px 8px;border:0;border-bottom:1px solid #282b43;background:transparent;color:#c9c4df;cursor:pointer}.side button:hover{color:#c99aff}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{padding:18px;display:flex;flex-direction:column;min-height:230px;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;position:relative;z-index:1}.card:focus-visible{outline:2px solid #d5b36a;outline-offset:3px}.card:hover{border-color:#b58b55;transform:translateY(-2px);box-shadow:0 12px 30px #0007}.card .tag{background:#202d2a;color:#c9e6d1}.card .instant{color:#c6d9a2}.price{color:#ead6a7}.meta{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:15px}.tag{font-size:10px;letter-spacing:.09em;font-weight:800;color:#d4b7ff;background:#28183e;padding:6px 9px;border-radius:20px}.instant{font-size:10px;color:#8ee4b5}.card h2{font-size:16px;line-height:1.45;margin:0 0 9px}.card p{font-size:12px;line-height:1.65;color:#aeb3cc;margin:0 0 20px}.price{margin-top:auto;color:#e8d8ff;font-size:13px;font-weight:800}.open{margin-top:13px;color:#bd8cff;font-size:12px;font-weight:800}
+.detail{display:none;margin:8px 0 18px;padding:24px;max-width:none;grid-column:1/-1;position:relative;overflow:hidden}.detail:before{content:'';position:absolute;left:0;top:0;width:100%;height:2px;background:linear-gradient(90deg,#2c8058,#d5b36a,#9b343b,#2c8058)}.detail.show{display:block}.detail-head{display:flex;justify-content:space-between;gap:12px;align-items:start}.detail h2{margin:10px 0;font-size:24px}.detail p{color:var(--muted);line-height:1.6}.close{background:#211735;border:1px solid #54347d;color:white;border-radius:8px;padding:8px 12px;cursor:pointer}.detail label{display:block;margin:18px 0 7px;font-size:13px;font-weight:700}.detail input,.detail textarea,.detail select{width:100%;padding:13px;border:1px solid #3b3e5b;border-radius:9px;background:#090c19;color:white;font:inherit}.detail textarea{min-height:90px;resize:vertical}.submit{margin-top:15px;padding:13px 18px;background:linear-gradient(100deg,#315b45,#a17b42);border:0;border-radius:9px;color:white;font-weight:800;cursor:pointer}.detail-price{display:inline-block;margin:4px 0 8px;padding:9px 13px;border:1px solid #49306e;border-radius:9px;background:#211735;color:#dfc5ff;font-weight:800;font-size:14px}.notice{font-size:12px;color:#a9acc8;margin-top:12px}.empty{display:none;color:var(--muted);padding:30px;text-align:center}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:180px 1fr}}
+@media(max-width:650px){.wrap{padding:0 14px 40px}.layout{grid-template-columns:1fr}.side{display:none}.grid{grid-template-columns:1fr}.hero{padding-top:30px}.top{padding:18px 0}.brand{font-size:17px}}
+.wrap{position:relative;z-index:1}#snowfall{z-index:0}
+</style><style id="matching-purple-holiday-catalog">
+body{background:radial-gradient(ellipse at 50% -8%,#32115b 0,transparent 42%),radial-gradient(ellipse at 5% 30%,#25113e 0,transparent 28%),linear-gradient(180deg,#070817,#0a0a18 65%,#080817);color:#f7f5ff}
+.top{border-bottom-color:#49306e}
+.top:after{background:linear-gradient(90deg,transparent,#9d5bff,#e1c0ff,#9d5bff,transparent)}
+.brand span{color:#bd8aff}
+.back{color:#f3eaff;border-color:#69439a;background:#17112a}
+.eyebrow{color:#c69aff}
+.hero h1{color:#f7f2ff;text-shadow:0 0 25px #843dff55}
+.toolbar .filter.active,.toolbar .filter:hover{background:linear-gradient(100deg,#8c35ff,#4d16c7);border-color:#a66bff}
+.side,.card,.detail{background:linear-gradient(145deg,#17132b,#0d1020);border-color:#49306e}
+.side button{border-bottom-color:#302449;color:#e3d8f8}
+.side button:hover{color:#d2aaff}
+.card:hover{border-color:#b47aff;box-shadow:0 12px 30px #853cff33}
+.card .tag{background:#321c51;color:#e1c4ff}
+.card .instant{color:#c7a6ff}
+.price{color:#d6b3ff}
+.open{color:#c69aff}
+.detail:before{background:linear-gradient(90deg,#4d16c7,#bd8aff,#f5d6ff,#8c35ff)}
+.close{background:#211735;border-color:#69439a}
+.detail input,.detail textarea,.detail select{border-color:#49366f;background:#090a18}
+.submit{background:linear-gradient(100deg,#8c35ff,#4d16c7);box-shadow:0 0 18px #8b35ff44}
+.notice{color:#b9a7d6}
+@media(max-width:650px){.top{border-bottom-color:#49306e}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand">PRO <span>UNLOCK</span> PERMANENTLY</div><a class="back" href="index.html#home">← Back to Home</a></header>
+<section class="hero"><div class="eyebrow">PRO UNLOCK • SERVICE CATALOGUE</div><h1>All Services</h1><p>Choose a service to view its details and enter the information requested for your device. Available checks depend on the service and supported provider.</p></section>
+<div class="toolbar"><input id="search" class="search" placeholder="Search services..." aria-label="Search services"><button class="filter active" data-filter="all">All Services</button><button class="filter" data-filter="imei">IMEI Check</button><button class="filter" data-filter="bypass">Bypass</button><button class="filter" data-filter="carrier">Carrier Unlock</button></div>
+<div class="layout"><aside class="side"><h3>Categories</h3><button data-filter="all">All Services</button><button data-filter="imei">IMEI Check</button><button data-filter="bypass">Bypass</button><button data-filter="carrier">Carrier Unlock</button></aside><section><div class="grid" id="catalog">
+<article class="card" data-category="bypass" data-title="UnlockTool Restore Failed Backup File Supported"><div class="meta"><span class="tag">BYPASS</span><span class="instant">Instant</span></div><h2>UnlockTool Restore Failed Backup File Supported</h2><p>iPhone 11, 11 Pro, 11 Pro Max and SE 2nd Gen — catalogue entry for passcode / disabled device service.</p><div class="price">$15.00 USD</div><div class="open">VIEW SERVICE →</div></article>
+<article class="card" data-category="carrier" data-title="Hutchison Sweden iPhone Unlock"><div class="meta"><span class="tag">CARRIER UNLOCK</span><span class="instant">Instant</span></div><h2>Hutchison Sweden iPhone Unlock</h2><p>Carrier-specific iPhone unlock listing for eligible devices.</p><div class="price">$1.02 USD</div><div class="open">VIEW SERVICE →</div></article>
+<article class="card" data-category="bypass" data-title="iOS 15–27 Supported Devices"><div class="meta"><span class="tag">BYPASS</span><span class="instant">Instant</span></div><h2>iOS 15–27 Supported Devices</h2><p>Catalogue entry covering supported iPhone, iPad and iPod model families.</p><div class="price">$3.00 USD</div><div class="open">VIEW SERVICE →</div></article>
+<article class="card" data-category="imei" data-title="Apple Full Model + Storage Check"><div class="meta"><span class="tag">IMEI CHECK</span><span class="instant">Instant</span></div><h2>Apple Full Model + Storage Check</h2><p>Device model and storage information lookup.</p><div class="price">USD quote required</div><div class="open">VIEW SERVICE →</div></article>
+<article class="card" data-category="imei" data-title="iCloud Hint Check"><div class="meta"><span class="tag">IMEI CHECK</span><span class="instant">Instant</span></div><h2>iCloud Hint Check</h2><p>Check available account-hint information where supported.</p><div class="price">USD quote required</div><div class="open">VIEW SERVICE →</div></article>
+<article class="card" data-category="imei" data-title="IMEI / MEID / ESN Converter"><div class="meta"><span class="tag">IMEI CHECK</span><span class="instant">Instant</span></div><h2>IMEI / MEID / ESN Converter</h2><p>Convert supported device identifier formats.</p><div class="price">USD quote required</div><div class="open">VIEW SERVICE →</div></article>
+<article class="card" data-category="imei" data-title="Apple Serial Number Converter"><div class="meta"><span class="tag">IMEI CHECK</span><span class="instant">Instant</span></div><h2>Apple Serial Number Converter</h2><p>Serial-number format and device information utility.</p><div class="price">USD quote required</div><div class="open">VIEW SERVICE →</div></article>
+<article class="card" data-category="imei" data-title="Part Number + Purchase Country"><div class="meta"><span class="tag">IMEI CHECK</span><span class="instant">Instant</span></div><h2>Part Number + Purchase Country</h2><p>Identify regional part-number and purchase-country details.</p><div class="price">USD quote required</div><div class="open">VIEW SERVICE →</div></article>
+<article class="card" data-category="imei" data-title="Apple Refurbishment Status"><div class="meta"><span class="tag">IMEI CHECK</span><span class="instant">Instant</span></div><h2>Apple Refurbishment Status</h2><p>Device refurbishment information lookup where available.</p><div class="price">USD quote required</div><div class="open">VIEW SERVICE →</div></article>
+<article class="card" data-category="imei" data-title="Apple Sales District"><div class="meta"><span class="tag">IMEI CHECK</span><span class="instant">Instant</span></div><h2>Apple Sales District</h2><p>Regional sales-district information lookup.</p><div class="price">USD quote required</div><div class="open">VIEW SERVICE →</div></article>
+<article class="card" data-category="imei" data-title="Blacklist / Carrier / SIM-Lock Check"><div class="meta"><span class="tag">IMEI CHECK</span><span class="instant">Instant</span></div><h2>Blacklist / Carrier / SIM-Lock Check</h2><p>Device status lookup through a supported information provider.</p><div class="price">USD quote required</div><div class="open">VIEW SERVICE →</div></article>
+</div><div id="empty" class="empty">No services match your search.</div>
+<div class="detail" id="detail" aria-live="polite"><div class="detail-head"><div><div class="eyebrow" id="detailTag">SERVICE DETAILS</div><h2 id="detailTitle"></h2></div><button class="close" id="closeDetail" type="button">Close ✕</button></div><p id="detailDescription"></p><div class="detail-price" id="detailPrice"></div><form id="requestForm"><label id="serialLabel" for="deviceId">Enter Serial Number / IMEI</label><input id="deviceId" name="deviceId" required maxlength="40" placeholder="Enter your device serial number or IMEI"><label for="model">Device model</label><input id="model" name="model" maxlength="100" placeholder="e.g. iPhone 14 Pro"><label for="notes">Additional information (optional)</label><textarea id="notes" name="notes" maxlength="1000" placeholder="Add any details relevant to this service"></textarea><button class="submit" type="submit">Submit service request</button></form><div class="notice" id="formMessage">This form is a service-request interface. It does not perform an unlock or live database check until a provider and order processing are connected. Never enter your Apple ID password or verification codes.</div></div></section></div>
+</div>
+
+<section class="resource-sections" aria-label="Service information">
+  <div class="info-panel">
+    <div class="eyebrow">SERVICE GUARANTEE</div>
+    <ul>
+      <li>Api Process</li>
+      <li>Register an account before submit</li>
+      <li>Working on business days only</li>
+      <li>Unlock guaranteed</li>
+      <li>No cancellation allowed</li>
+    </ul>
+  </div>
+  <div class="info-panel">
+    <div class="eyebrow">RESOURCE</div>
+    <p>Manage your tools and account from this resource access hub</p>
+    <a class="submit tool-download" href="https://mega.nz/folder/BF90mDwQ#s2nFiR_jNsUyVmr9ijBFnQ" target="_blank" rel="noopener">Tool Download</a>
+    <p class="resource-note">Download destination will be activated after the exact Mega folder link is confirmed.</p>
+  </div>
+  <div class="info-panel full">
+    <div class="eyebrow">SUPPORTED IPAD MODELS</div>
+    <p>Compatibility varies by service and iPad generation. Check the exact model number and iPadOS version in the selected service details before submitting a request.</p>
+  </div>
+  <div class="info-panel full warning-panel">
+    <div class="eyebrow">IMPORTANT • BEFORE ORDERING</div>
+    <p>Use this service only for a device you own or are authorized to manage. Never submit your Apple ID password, verification codes, or other account credentials. A catalogue entry is not a guarantee of eligibility or a completed unlock.</p>
+  </div>
+</section>
+<style>
+.resource-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0 0}
+.info-panel{padding:20px;border:1px solid #49306e;border-radius:15px;background:linear-gradient(145deg,#17132b,#0d1020);color:#e8e0f7}
+.info-panel p,.info-panel li{color:#b9afd0;font-size:13px;line-height:1.7}
+.info-panel ul{margin:12px 0 0;padding-left:20px}
+.info-panel.full{grid-column:1/-1}
+.warning-panel{border-color:#80613a;background:linear-gradient(145deg,#241c2a,#151321)}
+.warning-panel .eyebrow{color:#e3bd83}
+.resource-note{font-size:12px!important;color:#9e91b9!important}
+.tool-download{display:inline-block;text-decoration:none}
+@media(max-width:650px){.resource-sections{grid-template-columns:1fr}.info-panel.full{grid-column:auto}}
+</style>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SUPABASE_URL = 'https://zqjrbakzgdcxskmwrkre.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_0hS-u5WjcCu5vfzOQn0TyA_M4BcHaNy';
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let cards = [...document.querySelectorAll('.card')];
+const search = document.querySelector('#search');
+const detail = document.querySelector('#detail');
+let category = 'all';
+let selectedService = null;
+
+function filter() {
+  const term = search.value.toLowerCase();
+  let count = 0;
+  cards.forEach(card => {
+    const visible = (category === 'all' || card.dataset.category === category) &&
+      card.innerText.toLowerCase().includes(term);
+    card.style.display = visible ? 'flex' : 'none';
+    if (visible) count++;
+  });
+  document.querySelector('#empty').style.display = count ? 'none' : 'block';
+}
+
+function openCard(card) {
+  const title = card.dataset.title;
+  const cat = card.dataset.category;
+  selectedService = card.serviceData || null;
+  document.querySelector('#detailTitle').textContent = title;
+  document.querySelector('#detailTag').textContent = cat === 'imei' ? 'IMEI SERVICE' : cat === 'carrier' ? 'CARRIER UNLOCK' : 'BYPASS';
+  document.querySelector('#detailDescription').textContent = card.querySelector('p')?.textContent || '';
+  document.querySelector('#detailPrice').textContent = card.querySelector('.price')?.textContent || (card.serviceData?.price != null ? '$' + Number(card.serviceData.price).toFixed(2) + ' USD' : 'Price on request');
+  const label = cat === 'imei' && /serial/i.test(title) ? 'Enter Serial Number' :
+    cat === 'imei' ? 'Enter IMEI / Serial Number' : 'Enter Serial Number / IMEI';
+  document.querySelector('#serialLabel').textContent = label;
+  document.querySelector('#deviceId').placeholder = label;
+  document.querySelector('#formMessage').textContent =
+    'Objednávka sa uloží do účtu po prihlásení. Nikdy nezadávajte heslo k Apple ID ani overovacie kódy.';
+  detail.classList.add('show');
+  card.insertAdjacentElement('afterend', detail);
+  detail.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function attachCard(card) {
+  card.setAttribute('role', 'button');
+  card.setAttribute('tabindex', '0');
+  card.setAttribute('aria-label', 'Open service: ' + card.dataset.title);
+  card.addEventListener('click', () => openCard(card));
+  card.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openCard(card);
+    }
+  });
+}
+cards.forEach(attachCard);
+
+document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
+  category = button.dataset.filter;
+  document.querySelectorAll('.filter').forEach(item => item.classList.toggle('active', item.dataset.filter === category));
+  filter();
+}));
+search.addEventListener('input', filter);
+
+async function loadDatabaseServices() {
+  const { data, error } = await supabase.from('services')
+    .select('id,name,description,price,active,image_url')
+    .eq('active', true)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('Could not load database services:', error.message);
+    return;
+  }
+  for (const service of data || []) {
+    if (cards.some(card => card.dataset.title === service.name)) continue;
+    const card = document.createElement('article');
+    card.className = 'card';
+    card.dataset.category = 'imei';
+    card.dataset.title = service.name;
+    card.dataset.dbServiceId = service.id;
+    card.serviceData = service;
+
+    if (service.image_url) {
+      const image = document.createElement('img');
+      image.src = service.image_url;
+      image.alt = service.name;
+      image.loading = 'lazy';
+      image.style.cssText = 'width:100%;height:145px;object-fit:cover;border-radius:10px;margin-bottom:12px';
+      card.append(image);
+    }
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = 'IMEI SERVICE';
+    const instant = document.createElement('span');
+    instant.className = 'instant';
+    instant.textContent = 'Available';
+    meta.append(tag, instant);
+
+    const heading = document.createElement('h2');
+    heading.textContent = service.name;
+    const description = document.createElement('p');
+    description.textContent = service.description || '';
+    const price = document.createElement('div');
+    price.className = 'price';
+    price.textContent = Number.isFinite(Number(service.price))
+      ? '$' + Number(service.price).toFixed(2) + ' USD'
+      : 'Price on request';
+    const open = document.createElement('div');
+    open.className = 'open';
+    open.textContent = 'VIEW SERVICE →';
+    card.append(meta, heading, description, price, open);
+    document.querySelector('#catalog').append(card);
+    cards.push(card);
+    attachCard(card);
+  }
+  filter();
+
+  const requestedService = new URLSearchParams(window.location.search).get('service');
+  if (requestedService) {
+    const requestedCard = cards.find(card => card.dataset.title === requestedService);
+    if (requestedCard) openCard(requestedCard);
+  }
+}
+
+document.querySelector('#closeDetail').addEventListener('click', () => {
+  detail.classList.remove('show');
+  selectedService = null;
+});
+
+document.querySelector('#requestForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const message = document.querySelector('#formMessage');
+  message.textContent = 'Kontrolujem prihlásenie…';
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) {
+    message.textContent = 'Prihlásenie sa nepodarilo overiť: ' + sessionError.message;
+    return;
+  }
+  const session = sessionData?.session;
+  if (!session) {
+    message.textContent = 'Ak chceš odoslať objednávku, najprv sa prihlás na hlavnej stránke cez tlačidlo Login a potom sa vráť sem.';
+    return;
+  }
+
+  const payload = {
+    user_id: session.user.id,
+    service_id: selectedService?.id ? String(selectedService.id) : null,
+    service_name: selectedService?.name || document.querySelector('#detailTitle').textContent,
+    service_price: Number(selectedService?.price || 0),
+    device_identifier: document.querySelector('#deviceId').value.trim(),
+    device_model: document.querySelector('#model').value.trim() || null,
+    notes: document.querySelector('#notes').value.trim() || null
+  };
+  if (!payload.device_identifier) {
+    message.textContent = 'Vyplň IMEI alebo sériové číslo.';
+    return;
+  }
+
+  const { error } = await supabase.from('orders').insert(payload);
+  if (error) {
+    message.textContent = 'Objednávku sa nepodarilo uložiť: ' + error.message;
+    return;
+  }
+  message.textContent = 'Objednávka bola uložená do tvojho účtu. Stav objednávky môžeš sledovať v Order History.';
+  document.querySelector('#requestForm').reset();
+});
+
+loadDatabaseServices().catch(error => console.error(error));
+</script>
+
+<style id="catalog-snowfall-styles">
+  #snowfall{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  #snowfall .snowflake{position:absolute;top:-18px;color:#f8f5e9;opacity:var(--opacity,.8);font-size:var(--size);filter:drop-shadow(0 0 4px rgba(240,232,210,.48));animation:snowfall-drop var(--duration) linear var(--delay) infinite;will-change:transform}
+  #snowfall .snowflake.soft{color:#dce8ff;filter:blur(.35px) drop-shadow(0 0 7px rgba(190,210,255,.45))}
+  @keyframes snowfall-drop{0%{transform:translate3d(0,-8vh,0) rotate(0deg)}50%{transform:translate3d(calc(var(--drift)*.45),52vh,0) rotate(180deg)}100%{transform:translate3d(var(--drift),112vh,0) rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){#snowfall{display:none}}
+</style>
+<div id="snowfall" aria-hidden="true"></div>
+<script id="snowfall-script">
+(()=>{if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const layer=document.getElementById('snowfall');if(!layer)return;for(let i=0;i<92;i++){const f=document.createElement('span');f.className='snowflake';f.textContent=Math.random()>.42?'❄':'✧';if(Math.random()>.55)f.classList.add('soft');f.style.left=Math.random()*100+'%';f.style.setProperty('--size',(5+Math.random()*13)+'px');f.style.setProperty('--duration',(8+Math.random()*15)+'s');f.style.setProperty('--delay',(-Math.random()*22)+'s');f.style.setProperty('--drift',((Math.random()*150)-75)+'px');f.style.setProperty('--opacity',(0.35+Math.random()*.6).toFixed(2));layer.appendChild(f)}})();
+</script>
+</body></html>
