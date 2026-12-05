@@ -193,7 +193,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
       </button>
       <div class="account-dropdown" id="accountDropdown" role="menu">
         <div class="menu-balance" id="dropdownAccountEmail">Signed-in account</div>
-        <a href="/dashboard.html" role="menuitem">◉ &nbsp; Dashboard</a>
+        <a href="#dashboardPage" data-account-page="dashboardPage" role="menuitem">◉ &nbsp; Dashboard</a>
         <a href="#historyPage" data-account-page="historyPage" role="menuitem">▣ &nbsp; Order History</a>
         <a href="#statementPage" data-account-page="statementPage" role="menuitem">▤ &nbsp; Statement</a>
         <a href="#invoicePage" data-account-page="invoicePage" role="menuitem">▧ &nbsp; Invoice</a>
@@ -911,10 +911,6 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
       tbody.appendChild(tr);
     }
     table.appendChild(tbody); output.replaceChildren(table);
-  });
-
-  document.querySelectorAll('.portal-nav [data-page], .dashboard-overview [data-page]').forEach(button => {
-    button.addEventListener('click', () => showCustomerPage(button.dataset.page));
   });
 
   if (supabase) {
