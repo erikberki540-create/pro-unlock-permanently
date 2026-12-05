@@ -179,7 +179,9 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
 .imei-service-card:hover{transform:translateY(-3px);border-color:#b47aff;box-shadow:0 12px 28px #8b35ff33}
 .imei-service-card:focus-visible{outline:2px solid #d6b3ff;outline-offset:3px}
 </style>
-</head>
+<style id="order-history-styles">
+.order-form{max-width:760px;grid-template-columns:1fr!important;gap:10px!important}.order-form label{margin:8px 0 0;font-weight:700}.order-form input,.order-form select,.order-form textarea{width:100%;padding:12px;border:1px solid #3a3f5b;border-radius:8px;background:#0d1020;color:#f7f5ff;font:inherit}.order-price-line{padding:12px 0;color:#c9cbe0}.order-price-line strong{color:#fff;margin-left:8px}.order-table-wrap{width:100%;overflow-x:auto;margin:16px 0}.order-table{width:100%;border-collapse:collapse;min-width:720px;background:#fff;color:#25283a}.order-table th,.order-table td{padding:12px 10px;border-bottom:1px solid #e6e8ef;text-align:left;font-size:13px}.order-table th{background:#f4f3fa;color:#57516b;font-size:11px;letter-spacing:.05em}.order-status{display:inline-block;padding:6px 10px;border-radius:7px;background:#e8e7f1;color:#4f4967;font-weight:800}.order-status.completed{background:#d8f3e8;color:#147b59}.order-status.processing{background:#fff0d4;color:#936000}.order-status.cancelled{background:#ffe3e3;color:#a52a2a}.order-detail{margin:16px 0;padding:18px;border:1px solid #dfe1ea;border-radius:10px;background:#fff;color:#25283a}.order-detail h3{margin-top:0}.order-detail p{margin:8px 0}.admin-order-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:13px 0;border-bottom:1px solid #333750}.admin-order-row select{padding:9px;border-radius:7px;background:#171b31;color:#fff;border:1px solid #414763}
+</style></head>
 <body>
 <div class="wrap">
   <header class="site-header">
@@ -345,6 +347,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
       <button type="button" class="secondary" data-page="telegramPage">➤ &nbsp; Telegram Bot</button>
       <button type="button" class="secondary" data-page="emailPage">♧ &nbsp; Email Notification</button>
       <div class="portal-nav-divider"></div>
+      <button type="button" class="secondary" data-page="orderPage">＋ &nbsp; Place Order</button>
       <button type="button" class="secondary" data-page="historyPage">▣ &nbsp; Order History</button>
       <button type="button" class="secondary" data-page="statementPage">▤ &nbsp; Statement</button>
       <button type="button" class="secondary" data-page="invoicePage">▧ &nbsp; Invoice</button>
@@ -364,11 +367,11 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
           <button type="button" class="add-balance-button" data-page="fundsPage">⊕ &nbsp; Add Balance</button>
         </div>
         <div class="dashboard-stats">
-          <div class="dashboard-stat waiting"><span class="stat-icon">⌛</span><div><b>Waiting Action</b><strong>Not connected</strong></div></div>
-          <div class="dashboard-stat processing"><span class="stat-icon">◷</span><div><b>In Process</b><strong>Not connected</strong></div></div>
-          <div class="dashboard-stat success"><span class="stat-icon">✓</span><div><b>Success</b><strong>Not connected</strong></div></div>
-          <div class="dashboard-stat rejected"><span class="stat-icon">⊘</span><div><b>Rejected</b><strong>Not connected</strong></div></div>
-          <div class="dashboard-stat total"><span class="stat-icon">▣</span><div><b>Total Orders Placed</b><strong>Not connected</strong></div><button type="button" aria-label="Open order history" data-page="historyPage">→</button></div>
+          <div class="dashboard-stat waiting"><span class="stat-icon">⌛</span><div><b>Ready</b><strong id="statReady">0</strong></div></div>
+          <div class="dashboard-stat processing"><span class="stat-icon">◷</span><div><b>In Process</b><strong id="statProcessing">0</strong></div></div>
+          <div class="dashboard-stat success"><span class="stat-icon">✓</span><div><b>Success</b><strong id="statSuccess">0</strong></div></div>
+          <div class="dashboard-stat rejected"><span class="stat-icon">⊘</span><div><b>Cancelled</b><strong id="statCancelled">0</strong></div></div>
+          <div class="dashboard-stat total"><span class="stat-icon">▣</span><div><b>Total Orders Placed</b><strong id="statTotal">0</strong></div><button type="button" aria-label="Open order history" data-page="historyPage">→</button></div>
         </div>
       </div>
       <div class="dashboard-lower">
@@ -381,8 +384,8 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     <section class="customer-page hidden" id="imeiPage"><h2>IMEI Services</h2><p class="muted">Choose only lawful services for your own device or a device you are authorized to manage.</p><div class="muted">No services are assigned to this category yet.</div></section>
     <section class="customer-page hidden" id="balancePage"><h2>Credits / Balance</h2><div class="tile"><b>Current balance</b><div class="price">Not connected</div><p class="muted">No wallet balance is available yet. No amount is displayed until a real balance source is connected.</p></div></section>
     <section class="customer-page hidden" id="fundsPage"><h2>Add Funds</h2><p class="muted">Deposit options will be enabled after secure payment processing is connected.</p><div class="cards"><div class="tile"><b>Revolut</b><span class="muted">Not connected</span></div><div class="tile"><b>Binance Pay</b><span class="muted">Not connected</span></div><div class="tile"><b>Visa / Mastercard</b><span class="muted">Not connected</span></div></div><p class="muted">Do not send money until an official checkout is available on this page.</p></section>
-    <section class="customer-page hidden" id="orderPage"><h2>Place Order</h2><p class="muted">Order submission will be connected after the service catalogue and customer wallet are configured.</p></section>
-    <section class="customer-page hidden" id="historyPage"><h2>Order History</h2><p class="muted">Your submitted orders will appear here once order tracking is connected.</p></section>
+    <section class="customer-page hidden" id="orderPage"><h2>Place Order</h2><p class="muted">Submit a service request and follow its real status in Order History.</p><form id="customerOrderForm" class="grid order-form"><label for="orderService">Service</label><select id="orderService" required><option value="">Loading available services…</option></select><label for="orderDevice">IMEI / Serial Number</label><input id="orderDevice" required maxlength="120" autocomplete="off" placeholder="Enter device IMEI or serial number"><label for="orderModel">Device model (optional)</label><input id="orderModel" maxlength="120" placeholder="e.g. iPhone 13"><label for="orderNotes">Additional information (optional)</label><textarea id="orderNotes" rows="3" maxlength="1000" placeholder="Add details about your request"></textarea><div class="order-price-line">Service price: <strong id="orderPrice">Choose a service</strong></div><button type="submit" id="submitOrderBtn">Submit Order</button></form><p id="orderFormMessage" class="muted" role="status" aria-live="polite"></p></section>
+    <section class="customer-page hidden" id="historyPage"><h2>Order History</h2><p class="muted">Your submitted orders and their current status.</p><div class="order-table-wrap"><table class="order-table"><thead><tr><th>STATUS</th><th>ORDER ID</th><th>SERVICE</th><th>PRICE</th><th>DEVICE</th><th>SUBMITTED</th></tr></thead><tbody id="customerOrders"><tr><td colspan="6" class="muted">Loading orders…</td></tr></tbody></table></div><div id="customerOrderDetail" class="order-detail hidden" aria-live="polite"></div><button type="button" class="secondary" id="refreshOrdersBtn">Refresh orders</button></section>
     <section class="customer-page hidden" id="statementPage"><h2>Statement</h2><p class="muted">Account statements are not available yet because transaction records are not connected.</p></section>
     <section class="customer-page hidden" id="invoicePage"><h2>Invoice</h2><p class="muted">Invoices will appear here when order and billing records are connected.</p></section>
     <section class="customer-page hidden" id="profilePage"><h2>Profile</h2><div class="dashboard-info-card"><p id="profilePageInfo" class="muted">Your profile details will appear here.</p></div></section>
@@ -414,7 +417,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     </form>
     <div id="adminServices" class="muted">Services will appear here.</div>
     <hr style="border-color:#293550;margin:24px 0">
-    <h3>Customer accounts</h3>
+    <hr style="border-color:#293550;margin:24px 0"><h3>Customer orders</h3><p class="muted">Update an order only after its real service status has been verified. “Success” is reserved for completed work.</p><div id="adminOrders" class="muted">Orders will appear here.</div><h3>Customer accounts</h3>
     <button id="loadUsersBtn" class="secondary" style="max-width:220px">Load customers</button>
     <div id="usersOutput" class="muted"></div>
   </section>
@@ -474,6 +477,8 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     document.querySelector('#profileInfo').textContent = profileText;
     document.querySelector('#profilePageInfo').textContent = profileText;
     await loadServices();
+    await loadCustomerOrders();
+    await loadAdminOrders();
   }
 
   const signupPanel = document.querySelector('#signupPanel');
@@ -793,6 +798,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     if (activeError) customerBox.textContent = activeError.message;
     else if (!active?.length) customerBox.textContent = 'No services available yet.';
     else customerBox.replaceChildren(...active.map(item => makeServiceRow(item)));
+    updateOrderServiceOptions(active || []);
     if (activeError) priceListBox.textContent = activeError.message;
     else if (!active?.length) priceListBox.textContent = 'No services available yet.';
     else priceListBox.replaceChildren(...active.map(item => makeServiceRow(item)));
@@ -803,6 +809,20 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     else if (!all?.length) adminBox.textContent = 'No services yet. Add the first service using the form above.';
     else adminBox.replaceChildren(...all.map(item => makeServiceRow(item, true)));
   }
+
+
+  const orderServiceSelect=document.querySelector('#orderService'),orderPriceLabel=document.querySelector('#orderPrice'),customerOrdersBox=document.querySelector('#customerOrders'),customerOrderDetail=document.querySelector('#customerOrderDetail'),orderFormMessage=document.querySelector('#orderFormMessage');
+  const orderStatusLabel=status=>({pending:'Ready',processing:'Processing',completed:'Success',cancelled:'Cancelled'}[status]||'Pending');
+  const displayDate=value=>value?new Date(value).toLocaleString():'—';
+  function updateOrderServiceOptions(services){if(!orderServiceSelect)return;const previous=orderServiceSelect.value;orderServiceSelect.replaceChildren(new Option('Choose a service',''));(services||[]).forEach(service=>{const option=new Option(service.name,service.id);option.dataset.name=service.name;option.dataset.price=String(service.price);orderServiceSelect.add(option)});if(services?.some(service=>String(service.id)===previous))orderServiceSelect.value=previous;updateOrderPrice()}
+  function updateOrderPrice(){const option=orderServiceSelect?.selectedOptions?.[0];orderPriceLabel.textContent=option?.value?'$'+Number(option.dataset.price||0).toFixed(2)+' USD':'Choose a service'}
+  orderServiceSelect?.addEventListener('change',updateOrderPrice);
+  function statusPill(status){const pill=document.createElement('span');pill.className='order-status '+(status||'pending');pill.textContent=orderStatusLabel(status);return pill}
+  function showCustomerOrderDetail(order){customerOrderDetail.classList.remove('hidden');customerOrderDetail.replaceChildren();const h=document.createElement('h3');h.textContent=order.service_name+' · '+orderStatusLabel(order.status);customerOrderDetail.append(h);const line=(label,value)=>{const p=document.createElement('p'),b=document.createElement('strong');b.textContent=label+': ';p.append(b,document.createTextNode(String(value??'—')||'—'));customerOrderDetail.append(p)};line('Order ID',order.id);line('Price','$'+Number(order.service_price||0).toFixed(2)+' USD');line('Device identifier',order.device_identifier);line('Device model',order.device_model);line('Submitted',displayDate(order.created_at));line('Additional information',order.notes);const note=document.createElement('p');note.className='muted';note.textContent=order.status==='completed'?'The administrator marked this order completed.':order.status==='cancelled'?'This order has been cancelled.':'Your request has been saved and is awaiting service processing.';customerOrderDetail.append(note)}
+  async function loadCustomerOrders(){if(!supabase||!customerOrdersBox)return;customerOrdersBox.innerHTML='<tr><td colspan="6">Loading orders…</td></tr>';const {data,error}=await supabase.from('orders').select('id,service_name,service_price,device_identifier,device_model,notes,status,created_at').order('created_at',{ascending:false});if(error){customerOrdersBox.textContent='Could not load orders: '+error.message;return}const orders=data||[];customerOrdersBox.replaceChildren();if(!orders.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.className='muted';td.textContent='No orders submitted yet.';tr.append(td);customerOrdersBox.append(tr)}else orders.forEach(order=>{const tr=document.createElement('tr'),values=[orderStatusLabel(order.status),order.id.slice(0,8).toUpperCase(),order.service_name,'$'+Number(order.service_price||0).toFixed(2)+' USD',order.device_model||order.device_identifier,displayDate(order.created_at)];values.forEach((value,i)=>{const td=document.createElement('td');if(i===0)td.append(statusPill(order.status));else td.textContent=String(value??'');tr.append(td)});tr.tabIndex=0;tr.style.cursor='pointer';tr.addEventListener('click',()=>showCustomerOrderDetail(order));tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showCustomerOrderDetail(order)}});customerOrdersBox.append(tr)});const counts={pending:0,processing:0,completed:0,cancelled:0};orders.forEach(o=>{if(counts[o.status]!==undefined)counts[o.status]++});document.querySelector('#statReady').textContent=counts.pending;document.querySelector('#statProcessing').textContent=counts.processing;document.querySelector('#statSuccess').textContent=counts.completed;document.querySelector('#statCancelled').textContent=counts.cancelled;document.querySelector('#statTotal').textContent=orders.length}
+  document.querySelector('#customerOrderForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!supabase){orderFormMessage.textContent='Order service is not configured.';return}const selected=orderServiceSelect.selectedOptions[0],identifier=document.querySelector('#orderDevice').value.trim();if(!selected?.value||!identifier){orderFormMessage.textContent='Choose a service and enter the device IMEI or serial number.';return}const {data:userData,error:userError}=await supabase.auth.getUser();if(userError||!userData?.user){orderFormMessage.textContent='Please sign in again before submitting an order.';return}const payload={user_id:userData.user.id,service_id:selected.value,service_name:selected.dataset.name,service_price:Number(selected.dataset.price),device_identifier:identifier,device_model:document.querySelector('#orderModel').value.trim()||null,notes:document.querySelector('#orderNotes').value.trim()||null,status:'pending'};const button=document.querySelector('#submitOrderBtn');button.disabled=true;button.textContent='Submitting…';const {error}=await supabase.from('orders').insert(payload);button.disabled=false;button.textContent='Submit Order';if(error){orderFormMessage.textContent='Order was not saved: '+error.message;return}document.querySelector('#customerOrderForm').reset();updateOrderPrice();orderFormMessage.textContent='Your order was submitted and saved. Its current status is Ready for processing.';await loadCustomerOrders();showCustomerPage('historyPage')});
+  document.querySelector('#refreshOrdersBtn')?.addEventListener('click',loadCustomerOrders);
+  async function loadAdminOrders(){const output=document.querySelector('#adminOrders');if(!supabase||!output||adminArea.classList.contains('hidden'))return;output.textContent='Loading orders…';const {data,error}=await supabase.from('orders').select('id,service_name,service_price,device_identifier,status,created_at').order('created_at',{ascending:false}).limit(100);if(error){output.textContent='Could not load orders: '+error.message;return}output.replaceChildren();if(!data?.length){output.textContent='No customer orders yet.';return}data.forEach(order=>{const row=document.createElement('div');row.className='admin-order-row';const info=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('div');title.textContent=order.service_name+' · '+orderStatusLabel(order.status);detail.className='muted';detail.textContent=order.id.slice(0,8).toUpperCase()+' · '+order.device_identifier+' · $'+Number(order.service_price||0).toFixed(2)+' · '+displayDate(order.created_at);info.append(title,detail);const select=document.createElement('select');[['pending','Ready'],['processing','Processing'],['completed','Success'],['cancelled','Cancelled']].forEach(([v,l])=>select.add(new Option(l,v)));select.value=order.status;select.setAttribute('aria-label','Update order status');select.addEventListener('change',async()=>{const newStatus=select.value;select.disabled=true;const {error:updateError}=await supabase.from('orders').update({status:newStatus}).eq('id',order.id);select.disabled=false;if(updateError){say('Could not update order: '+updateError.message,true);select.value=order.status;return}say('Order status updated.');await loadAdminOrders();await loadCustomerOrders()});row.append(info,select);output.append(row)})}
 
   function resetServiceForm() {
     editingServiceId = null;

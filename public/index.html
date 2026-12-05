@@ -382,7 +382,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     <section class="customer-page hidden" id="balancePage"><h2>Credits / Balance</h2><div class="tile"><b>Current balance</b><div class="price">Not connected</div><p class="muted">No wallet balance is available yet. No amount is displayed until a real balance source is connected.</p></div></section>
     <section class="customer-page hidden" id="fundsPage"><h2>Add Funds</h2><p class="muted">Deposit options will be enabled after secure payment processing is connected.</p><div class="cards"><div class="tile"><b>Revolut</b><span class="muted">Not connected</span></div><div class="tile"><b>Binance Pay</b><span class="muted">Not connected</span></div><div class="tile"><b>Visa / Mastercard</b><span class="muted">Not connected</span></div></div><p class="muted">Do not send money until an official checkout is available on this page.</p></section>
     <section class="customer-page hidden" id="orderPage"><h2>Place Order</h2><p class="muted">Order submission will be connected after the service catalogue and customer wallet are configured.</p></section>
-    <section class="customer-page hidden" id="historyPage"><h2>Order History</h2><p class="muted">Your submitted orders will appear here once order tracking is connected.</p></section>
+    <section class="customer-page hidden" id="historyPage"><h2>Order History</h2><p class="muted">Your submitted service requests.</p><div id="myOrders" class="muted">Loading orders…</div></section>
     <section class="customer-page hidden" id="statementPage"><h2>Statement</h2><p class="muted">Account statements are not available yet because transaction records are not connected.</p></section>
     <section class="customer-page hidden" id="invoicePage"><h2>Invoice</h2><p class="muted">Invoices will appear here when order and billing records are connected.</p></section>
     <section class="customer-page hidden" id="profilePage"><h2>Profile</h2><div class="dashboard-info-card"><p id="profilePageInfo" class="muted">Your profile details will appear here.</p></div></section>
@@ -417,6 +417,11 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     <h3>Customer accounts</h3>
     <button id="loadUsersBtn" class="secondary" style="max-width:220px">Load customers</button>
     <div id="usersOutput" class="muted"></div>
+    <hr style="border-color:#293550;margin:24px 0">
+    <h3>Service orders</h3>
+    <p class="muted">Orders submitted by customers.</p>
+    <button id="loadOrdersBtn" class="secondary" style="max-width:220px">Load orders</button>
+    <div id="adminOrders" class="muted"></div>
   </section>
   <footer>PRO UNLOCK PERMANENTLY · Customer accounts and authorized device services</footer>
 </div>
@@ -474,6 +479,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     document.querySelector('#profileInfo').textContent = profileText;
     document.querySelector('#profilePageInfo').textContent = profileText;
     await loadServices();
+    await loadMyOrders();
   }
 
   const signupPanel = document.querySelector('#signupPanel');
@@ -778,7 +784,15 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
         const { error } = await supabase.from('services').update({active: !service.active}).eq('id', service.id);
         if (error) say(error.message, true); else { say('Service status updated.'); await loadServices(); }
       });
-      right.append(edit, toggle);
+      const remove = document.createElement('button');
+      remove.type = 'button'; remove.className = 'secondary'; remove.textContent = 'Delete';
+      remove.addEventListener('click', async () => {
+        if (!confirm('Delete service "' + service.name + '"?')) return;
+        const { error } = await supabase.from('services').delete().eq('id', service.id);
+        if (error) say(error.message, true);
+        else { say('Service deleted.'); await loadServices(); }
+      });
+      right.append(edit, toggle, remove);
     }
     row.append(info, right);
     return row;
@@ -815,8 +829,14 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     document.querySelector('#cancelEditBtn').classList.add('hidden');
   }
 
-  document.querySelector('#serviceForm').addEventListener('submit', async (e) => {
+  const serviceForm = document.querySelector('#serviceForm');
+  const saveServiceBtn = document.querySelector('#saveServiceBtn');
+
+  serviceForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!supabase) { say('Database connection is not ready. Please refresh and try again.', true); return; }
+    if (saveServiceBtn.disabled) return;
+
     const payload = {
       name: document.querySelector('#serviceName').value.trim(),
       description: document.querySelector('#serviceDescription').value.trim() || null,
@@ -825,30 +845,133 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     if (!payload.name || !Number.isFinite(payload.price) || payload.price < 0) {
       say('Enter a service name and a valid non-negative price.', true); return;
     }
-    if (selectedServiceImage) {
-      const extension = selectedServiceImage.type === 'image/png' ? 'png' :
-        selectedServiceImage.type === 'image/webp' ? 'webp' : 'jpg';
-      const imagePath = `${crypto.randomUUID()}.${extension}`;
-      const { error: uploadError } = await supabase.storage
-        .from('service-images')
-        .upload(imagePath, selectedServiceImage, { upsert: false, contentType: selectedServiceImage.type });
-      if (uploadError) { say(uploadError.message, true); return; }
-      const { data: publicUrlData } = supabase.storage.from('service-images').getPublicUrl(imagePath);
-      payload.image_url = publicUrlData.publicUrl;
-    } else if (editingServiceId) {
-      payload.image_url = currentServiceImageUrl || null;
-    }
 
-    const result = editingServiceId
-      ? await supabase.from('services').update(payload).eq('id', editingServiceId)
-      : await supabase.from('services').insert(payload);
-    if (result.error) { say(result.error.message, true); return; }
-    say(editingServiceId ? 'Service updated.' : 'Service added.');
-    resetServiceForm();
-    await loadServices();
+    const originalButtonText = saveServiceBtn.textContent;
+    saveServiceBtn.disabled = true;
+    saveServiceBtn.textContent = selectedServiceImage ? 'Uploading image…' : 'Saving…';
+    try {
+      if (selectedServiceImage) {
+        const extensionByType = {
+          'image/jpeg': 'jpg',
+          'image/png': 'png',
+          'image/webp': 'webp'
+        };
+        const extension = extensionByType[selectedServiceImage.type];
+        if (!extension || selectedServiceImage.size > 5 * 1024 * 1024) {
+          throw new Error('Choose a JPG, PNG or WEBP image up to 5 MB.');
+        }
+
+        // Use a fallback ID for browsers where crypto.randomUUID is unavailable.
+        const uniqueId = (window.crypto && typeof window.crypto.randomUUID === 'function')
+          ? window.crypto.randomUUID()
+          : 'service-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+        const imagePath = uniqueId + '.' + extension;
+        const { data: uploadedImage, error: uploadError } = await supabase.storage
+          .from('service-images')
+          .upload(imagePath, selectedServiceImage, {
+            upsert: false,
+            contentType: selectedServiceImage.type,
+            cacheControl: '3600'
+          });
+        if (uploadError) throw new Error('Image upload failed: ' + uploadError.message);
+
+        const { data: publicUrlData } = supabase.storage.from('service-images').getPublicUrl(uploadedImage.path);
+        if (!publicUrlData?.publicUrl) throw new Error('The image was uploaded, but its public URL could not be created.');
+        payload.image_url = publicUrlData.publicUrl;
+      } else if (editingServiceId) {
+        payload.image_url = currentServiceImageUrl || null;
+      }
+
+      if (!editingServiceId) payload.active = true;
+
+      const result = editingServiceId
+        ? await supabase.from('services').update(payload).eq('id', editingServiceId)
+        : await supabase.from('services').insert(payload);
+      if (result.error) throw new Error('Service save failed: ' + result.error.message);
+
+      say(editingServiceId ? 'Service updated with its image.' : 'Service added with its image.');
+      resetServiceForm();
+      await loadServices();
+    } catch (error) {
+      say(error?.message || 'The service could not be saved. Please try again.', true);
+    } finally {
+      saveServiceBtn.disabled = false;
+      saveServiceBtn.textContent = originalButtonText;
+    }
   });
 
   document.querySelector('#cancelEditBtn').addEventListener('click', resetServiceForm);
+
+  async function loadMyOrders() {
+    const output = document.querySelector('#myOrders');
+    if (!output || !supabase) return;
+    const { data: sessionData } = await supabase.auth.getSession();
+    const session = sessionData?.session;
+    if (!session) { output.textContent = 'Sign in to view your orders.'; return; }
+    const { data, error } = await supabase.from('orders')
+      .select('id,service_name,service_price,device_identifier,device_model,notes,status,created_at')
+      .eq('user_id', session.user.id)
+      .order('created_at', { ascending: false });
+    if (error) { output.textContent = error.message; return; }
+    if (!data?.length) { output.textContent = 'You have not submitted any orders yet.'; return; }
+    const table = document.createElement('table');
+    table.innerHTML = '<thead><tr><th>Service</th><th>Device</th><th>Price</th><th>Status</th><th>Date</th></tr></thead>';
+    const tbody = document.createElement('tbody');
+    for (const order of data) {
+      const tr = document.createElement('tr');
+      const values = [order.service_name, order.device_identifier, '$' + Number(order.service_price || 0).toFixed(2), order.status, new Date(order.created_at).toLocaleString()];
+      for (const value of values) { const td = document.createElement('td'); td.textContent = value || ''; tr.append(td); }
+      tbody.append(tr);
+    }
+    table.append(tbody);
+    output.replaceChildren(table);
+  }
+
+  async function loadAdminOrders() {
+    const output = document.querySelector('#adminOrders');
+    output.textContent = 'Loading…';
+    const { data, error } = await supabase.from('orders')
+      .select('id,user_id,service_name,service_price,device_identifier,device_model,notes,status,created_at')
+      .order('created_at', { ascending: false });
+    if (error) { output.textContent = error.message; return; }
+    if (!data?.length) { output.textContent = 'No orders have been submitted yet.'; return; }
+    const table = document.createElement('table');
+    table.innerHTML = '<thead><tr><th>Service / customer ID</th><th>Device</th><th>Price</th><th>Status</th><th>Date</th></tr></thead>';
+    const tbody = document.createElement('tbody');
+    for (const order of data) {
+      const tr = document.createElement('tr');
+      const serviceCell = document.createElement('td');
+      serviceCell.textContent = order.service_name + ' · ' + order.user_id;
+      const deviceCell = document.createElement('td');
+      deviceCell.textContent = [order.device_identifier, order.device_model, order.notes].filter(Boolean).join(' · ');
+      const priceCell = document.createElement('td');
+      priceCell.textContent = '$' + Number(order.service_price || 0).toFixed(2);
+      const statusCell = document.createElement('td');
+      const status = document.createElement('select');
+      for (const value of ['pending','processing','completed','cancelled']) {
+        const option = document.createElement('option'); option.value = value; option.textContent = value;
+        status.append(option);
+      }
+      status.value = order.status;
+      status.addEventListener('change', async () => {
+        const { error: updateError } = await supabase.from('orders').update({ status: status.value }).eq('id', order.id);
+        if (updateError) { say(updateError.message, true); status.value = order.status; }
+        else { order.status = status.value; say('Order status updated.'); }
+      });
+      statusCell.append(status);
+      const dateCell = document.createElement('td');
+      dateCell.textContent = new Date(order.created_at).toLocaleString();
+      tr.append(serviceCell, deviceCell, priceCell, statusCell, dateCell);
+      tbody.append(tr);
+    }
+    table.append(tbody);
+    output.replaceChildren(table);
+  }
+
+  document.querySelector('#loadOrdersBtn')?.addEventListener('click', async () => {
+    if (adminArea.classList.contains('hidden')) { say('Administrator access required.', true); return; }
+    await loadAdminOrders();
+  });
 
   document.querySelector('#loadUsersBtn').addEventListener('click', async () => {
     const output = document.querySelector('#usersOutput');

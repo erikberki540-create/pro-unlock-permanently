@@ -60,16 +60,175 @@ body{background:radial-gradient(ellipse at 50% -8%,#32115b 0,transparent 42%),ra
 </div><div id="empty" class="empty">No services match your search.</div>
 <div class="detail" id="detail" aria-live="polite"><div class="detail-head"><div><div class="eyebrow" id="detailTag">SERVICE DETAILS</div><h2 id="detailTitle"></h2></div><button class="close" id="closeDetail" type="button">Close ✕</button></div><p id="detailDescription"></p><form id="requestForm"><label id="serialLabel" for="deviceId">Enter Serial Number / IMEI</label><input id="deviceId" name="deviceId" required maxlength="40" placeholder="Enter your device serial number or IMEI"><label for="model">Device model</label><input id="model" name="model" maxlength="100" placeholder="e.g. iPhone 14 Pro"><label for="notes">Additional information (optional)</label><textarea id="notes" name="notes" maxlength="1000" placeholder="Add any details relevant to this service"></textarea><button class="submit" type="submit">Submit service request</button></form><div class="notice" id="formMessage">This form is a service-request interface. It does not perform an unlock or live database check until a provider and order processing are connected. Never enter your Apple ID password or verification codes.</div></div></section></div>
 </div>
-<script>
-const cards=[...document.querySelectorAll('.card')],search=document.querySelector('#search'),detail=document.querySelector('#detail');
-let category='all';
-function filter(){let term=search.value.toLowerCase(),count=0;cards.forEach(c=>{let ok=(category==='all'||c.dataset.category===category)&&c.innerText.toLowerCase().includes(term);c.style.display=ok?'flex':'none';if(ok)count++});document.querySelector('#empty').style.display=count?'none':'block'}
-document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{category=b.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x.dataset.filter===category));filter()}));search.addEventListener('input',filter);
-cards.forEach(card=>{card.setAttribute('role','button');card.setAttribute('tabindex','0');card.setAttribute('aria-label','Open service: '+card.dataset.title);const openCard=()=>{let title=card.dataset.title,cat=card.dataset.category;document.querySelector('#detailTitle').textContent=title;document.querySelector('#detailTag').textContent=cat==='imei'?'IMEI CHECK':cat==='carrier'?'CARRIER UNLOCK':'BYPASS';document.querySelector('#detailDescription').textContent=card.querySelector('p').textContent;let label=cat==='imei'&&/serial/i.test(title)?'Enter Serial Number':cat==='imei'?'Enter IMEI / Serial Number':'Enter Serial Number / IMEI';document.querySelector('#serialLabel').textContent=label;document.querySelector('#deviceId').placeholder=label;document.querySelector('#formMessage').textContent='This is a service-request form. Processing is not connected yet. Never enter your Apple ID password or verification codes.';detail.classList.add('show');card.insertAdjacentElement('afterend',detail);};card.addEventListener('click',openCard);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCard()}})});
-const requestedService=new URLSearchParams(window.location.search).get('service');
-if(requestedService){const requestedCard=cards.find(card=>card.dataset.title===requestedService);if(requestedCard){requestedCard.click();}}
-document.querySelector('#closeDetail').addEventListener('click',()=>{detail.classList.remove('show');});
-document.querySelector('#requestForm').addEventListener('submit',e=>{e.preventDefault();document.querySelector('#formMessage').textContent='Your details are filled in, but online order submission is not connected yet. Please contact the administrator before sending payment.'});
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SUPABASE_URL = 'https://zqjrbakzgdcxskmwrkre.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_0hS-u5WjcCu5vfzOQn0TyA_M4BcHaNy';
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let cards = [...document.querySelectorAll('.card')];
+const search = document.querySelector('#search');
+const detail = document.querySelector('#detail');
+let category = 'all';
+let selectedService = null;
+
+function filter() {
+  const term = search.value.toLowerCase();
+  let count = 0;
+  cards.forEach(card => {
+    const visible = (category === 'all' || card.dataset.category === category) &&
+      card.innerText.toLowerCase().includes(term);
+    card.style.display = visible ? 'flex' : 'none';
+    if (visible) count++;
+  });
+  document.querySelector('#empty').style.display = count ? 'none' : 'block';
+}
+
+function openCard(card) {
+  const title = card.dataset.title;
+  const cat = card.dataset.category;
+  selectedService = card.serviceData || null;
+  document.querySelector('#detailTitle').textContent = title;
+  document.querySelector('#detailTag').textContent = cat === 'imei' ? 'IMEI SERVICE' : cat === 'carrier' ? 'CARRIER UNLOCK' : 'BYPASS';
+  document.querySelector('#detailDescription').textContent = card.querySelector('p')?.textContent || '';
+  const label = cat === 'imei' && /serial/i.test(title) ? 'Enter Serial Number' :
+    cat === 'imei' ? 'Enter IMEI / Serial Number' : 'Enter Serial Number / IMEI';
+  document.querySelector('#serialLabel').textContent = label;
+  document.querySelector('#deviceId').placeholder = label;
+  document.querySelector('#formMessage').textContent =
+    'Objednávka sa uloží do účtu po prihlásení. Nikdy nezadávajte heslo k Apple ID ani overovacie kódy.';
+  detail.classList.add('show');
+  card.insertAdjacentElement('afterend', detail);
+}
+
+function attachCard(card) {
+  card.setAttribute('role', 'button');
+  card.setAttribute('tabindex', '0');
+  card.setAttribute('aria-label', 'Open service: ' + card.dataset.title);
+  card.addEventListener('click', () => openCard(card));
+  card.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openCard(card);
+    }
+  });
+}
+cards.forEach(attachCard);
+
+document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
+  category = button.dataset.filter;
+  document.querySelectorAll('.filter').forEach(item => item.classList.toggle('active', item.dataset.filter === category));
+  filter();
+}));
+search.addEventListener('input', filter);
+
+async function loadDatabaseServices() {
+  const { data, error } = await supabase.from('services')
+    .select('id,name,description,price,active,image_url')
+    .eq('active', true)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('Could not load database services:', error.message);
+    return;
+  }
+  for (const service of data || []) {
+    if (cards.some(card => card.dataset.title === service.name)) continue;
+    const card = document.createElement('article');
+    card.className = 'card';
+    card.dataset.category = 'imei';
+    card.dataset.title = service.name;
+    card.dataset.dbServiceId = service.id;
+    card.serviceData = service;
+
+    if (service.image_url) {
+      const image = document.createElement('img');
+      image.src = service.image_url;
+      image.alt = service.name;
+      image.loading = 'lazy';
+      image.style.cssText = 'width:100%;height:145px;object-fit:cover;border-radius:10px;margin-bottom:12px';
+      card.append(image);
+    }
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = 'IMEI SERVICE';
+    const instant = document.createElement('span');
+    instant.className = 'instant';
+    instant.textContent = 'Available';
+    meta.append(tag, instant);
+
+    const heading = document.createElement('h2');
+    heading.textContent = service.name;
+    const description = document.createElement('p');
+    description.textContent = service.description || '';
+    const price = document.createElement('div');
+    price.className = 'price';
+    price.textContent = Number.isFinite(Number(service.price))
+      ? '$' + Number(service.price).toFixed(2) + ' USD'
+      : 'Price on request';
+    const open = document.createElement('div');
+    open.className = 'open';
+    open.textContent = 'VIEW SERVICE →';
+    card.append(meta, heading, description, price, open);
+    document.querySelector('#catalog').append(card);
+    cards.push(card);
+    attachCard(card);
+  }
+  filter();
+
+  const requestedService = new URLSearchParams(window.location.search).get('service');
+  if (requestedService) {
+    const requestedCard = cards.find(card => card.dataset.title === requestedService);
+    if (requestedCard) openCard(requestedCard);
+  }
+}
+
+document.querySelector('#closeDetail').addEventListener('click', () => {
+  detail.classList.remove('show');
+  selectedService = null;
+});
+
+document.querySelector('#requestForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const message = document.querySelector('#formMessage');
+  message.textContent = 'Kontrolujem prihlásenie…';
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) {
+    message.textContent = 'Prihlásenie sa nepodarilo overiť: ' + sessionError.message;
+    return;
+  }
+  const session = sessionData?.session;
+  if (!session) {
+    message.textContent = 'Ak chceš odoslať objednávku, najprv sa prihlás na hlavnej stránke cez tlačidlo Login a potom sa vráť sem.';
+    return;
+  }
+
+  const payload = {
+    user_id: session.user.id,
+    service_id: selectedService?.id ? String(selectedService.id) : null,
+    service_name: selectedService?.name || document.querySelector('#detailTitle').textContent,
+    service_price: Number(selectedService?.price || 0),
+    device_identifier: document.querySelector('#deviceId').value.trim(),
+    device_model: document.querySelector('#model').value.trim() || null,
+    notes: document.querySelector('#notes').value.trim() || null
+  };
+  if (!payload.device_identifier) {
+    message.textContent = 'Vyplň IMEI alebo sériové číslo.';
+    return;
+  }
+
+  const { error } = await supabase.from('orders').insert(payload);
+  if (error) {
+    message.textContent = 'Objednávku sa nepodarilo uložiť: ' + error.message;
+    return;
+  }
+  message.textContent = 'Objednávka bola uložená do tvojho účtu. Stav objednávky môžeš sledovať v Order History.';
+  document.querySelector('#requestForm').reset();
+});
+
+loadDatabaseServices().catch(error => console.error(error));
 </script>
 
 <style id="catalog-snowfall-styles">
