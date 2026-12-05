@@ -806,8 +806,9 @@
 
 <style id="snowfall-styles">
   #snowfall{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9999}
-  #snowfall .snowflake{position:absolute;top:-12px;color:#fff;opacity:.72;font-size:var(--size);text-shadow:0 0 7px rgba(255,255,255,.55);animation:snowfall-drop var(--duration) linear var(--delay) infinite;will-change:transform}
-  @keyframes snowfall-drop{0%{transform:translate3d(0,-5vh,0) rotate(0deg)}100%{transform:translate3d(var(--drift),110vh,0) rotate(360deg)}}
+  #snowfall .snowflake{position:absolute;top:-18px;left:0;color:#fff;opacity:var(--opacity,.8);font-size:var(--size);filter:drop-shadow(0 0 4px rgba(220,235,255,.55));animation:snowfall-drop var(--duration) linear var(--delay) infinite;will-change:transform}
+  #snowfall .snowflake.soft{color:#dce8ff;filter:blur(.35px) drop-shadow(0 0 7px rgba(190,210,255,.45))}
+  @keyframes snowfall-drop{0%{transform:translate3d(0,-8vh,0) rotate(0deg)}50%{transform:translate3d(calc(var(--drift)*.45),52vh,0) rotate(180deg)}100%{transform:translate3d(var(--drift),112vh,0) rotate(360deg)}}100%{transform:translate3d(var(--drift),110vh,0) rotate(360deg)}}
   @media(prefers-reduced-motion:reduce){#snowfall{display:none}}
 </style>
 <div id="snowfall" aria-hidden="true"></div>
@@ -816,16 +817,18 @@
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const layer = document.getElementById('snowfall');
     if (!layer) return;
-    const count = 42;
+    const count = 115;
     for (let i = 0; i < count; i++) {
       const flake = document.createElement('span');
       flake.className = 'snowflake';
-      flake.textContent = '❄';
+      flake.textContent = Math.random() > 0.35 ? '❄' : '✧';
+      if (Math.random() > 0.55) flake.classList.add('soft');
       flake.style.left = (Math.random() * 100) + '%';
-      flake.style.setProperty('--size', (8 + Math.random() * 10) + 'px');
-      flake.style.setProperty('--duration', (9 + Math.random() * 13) + 's');
+      flake.style.setProperty('--size', (5 + Math.random() * 13) + 'px');
+      flake.style.setProperty('--duration', (8 + Math.random() * 15) + 's');
       flake.style.setProperty('--delay', (-Math.random() * 22) + 's');
-      flake.style.setProperty('--drift', ((Math.random() * 100) - 50) + 'px');
+      flake.style.setProperty('--drift', ((Math.random() * 150) - 75) + 'px');
+      flake.style.setProperty('--opacity', (0.35 + Math.random() * 0.6).toFixed(2));
       layer.appendChild(flake);
     }
   })();
