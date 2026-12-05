@@ -65,8 +65,6 @@
 
     /* Customer dashboard: teal styling inspired by the supplied reference */
     .signed-in #accountArea{background:#fff;color:#164f50;border:1px solid #e3e8e8;border-radius:4px;padding:24px 18px;box-shadow:none;margin-top:22px}
-    /* Keep the customer dashboard exclusively on its standalone page. */
-    .signed-in #accountArea{display:none!important}
     .signed-in #accountArea>.top{padding:0 10px 18px;border-bottom:1px solid #e5eaea}
     .signed-in #accountArea>.top h2{color:#087f7d}
     .signed-in #accountArea .muted{color:#668080}
@@ -191,7 +189,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
       </button>
       <div class="account-dropdown" id="accountDropdown" role="menu">
         <div class="menu-balance" id="dropdownAccountEmail">Signed-in account</div>
-        <a href="/dashboard.html" role="menuitem">◉ &nbsp; Dashboard</a>
+        <a href="#dashboardPage" data-account-page="dashboardPage" role="menuitem">◉ &nbsp; Dashboard</a>
         <a href="#historyPage" data-account-page="historyPage" role="menuitem">▣ &nbsp; Order History</a>
         <a href="#statementPage" data-account-page="statementPage" role="menuitem">▤ &nbsp; Statement</a>
         <a href="#invoicePage" data-account-page="invoicePage" role="menuitem">▧ &nbsp; Invoice</a>
@@ -505,12 +503,23 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
   });
   document.querySelector('#menuLogoutBtn')?.addEventListener('click', () => document.querySelector('#logoutBtn').click());
   function showCustomerPage(pageId) {
+    const targetPage = document.getElementById(pageId);
+    if (!targetPage || !targetPage.classList.contains('customer-page')) return;
+    const accountArea = document.querySelector('#accountArea');
+    accountArea?.classList.remove('hidden');
     document.querySelectorAll('.customer-page').forEach(page => page.classList.add('hidden'));
     document.querySelectorAll('.portal-nav [data-page]').forEach(item => item.classList.toggle('active', item.dataset.page === pageId));
-    document.getElementById(pageId)?.classList.remove('hidden');
+    targetPage.classList.remove('hidden');
     accountDropdown?.classList.remove('open');
     accountMenuToggle?.setAttribute('aria-expanded', 'false');
-    document.querySelector('#accountArea')?.scrollIntoView({behavior:'smooth', block:'start'});
+    if (pageId === 'historyPage') {
+      loadMyOrders().catch(error => {
+        const output = document.querySelector('#myOrders');
+        if (output) output.textContent = 'Could not load orders. Please refresh and try again.';
+        console.error('Order History load failed:', error);
+      });
+    }
+    accountArea?.scrollIntoView({behavior:'smooth', block:'start'});
   }
   document.querySelectorAll('#accountDropdown [data-account-page]').forEach(link => {
     link.addEventListener('click', (event) => {
