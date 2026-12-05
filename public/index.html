@@ -482,6 +482,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     await loadServices();
     await loadCustomerOrders();
     await loadAdminOrders();
+    openPageFromHash();
   }
 
   const signupPanel = document.querySelector('#signupPanel');
@@ -526,17 +527,27 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     document.body.classList.add('customer-view');
   }
 
-  // One delegated handler covers menu links and portal buttons, even if the menu is re-rendered.
-  document.addEventListener('click', (event) => {
-    const link = event.target.closest?.('#accountDropdown [data-account-page]');
-    const button = event.target.closest?.('.portal-nav [data-page], .dashboard-overview [data-page]');
-    const pageId = link?.dataset.accountPage || button?.dataset.page;
-    if (!pageId) return;
-    event.preventDefault();
-    event.stopPropagation();
+  // Attach navigation directly to each real menu item and portal button.
+  // This avoids relying on a delegated click target inside the account dropdown.
+  function navigateCustomerPage(pageId, event) {
+    const page = document.getElementById(pageId);
+    if (!page || !page.classList.contains('customer-page')) return;
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
     showCustomerPage(pageId);
-    if (window.location.hash !== '#' + pageId) history.replaceState(null, '', '#' + pageId);
-  }, true);
+    if (window.location.hash !== '#' + pageId) {
+      history.replaceState(null, '', window.location.pathname + window.location.search + '#' + pageId);
+    }
+  }
+
+  document.querySelectorAll('#accountDropdown [data-account-page]').forEach(link => {
+    link.addEventListener('click', event => navigateCustomerPage(link.dataset.accountPage, event));
+  });
+  document.querySelectorAll('.portal-nav [data-page], .dashboard-overview [data-page]').forEach(button => {
+    button.addEventListener('click', event => navigateCustomerPage(button.dataset.page, event));
+  });
 
   function openPageFromHash() {
     const pageId = window.location.hash.slice(1);
