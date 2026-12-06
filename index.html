@@ -632,7 +632,8 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     targetPage.classList.remove('hidden');
     accountDropdown?.classList.remove('open');
     accountMenuToggle?.setAttribute('aria-expanded', 'false');
-    if (pageId === 'fundsPage') { loadUsdtDeposits(); }\n    if (pageId === 'historyPage') {
+    if (pageId === 'fundsPage') { loadUsdtDeposits(); }
+    if (pageId === 'historyPage') {
       loadCustomerOrders().catch(error => {
         const output = document.querySelector('#customerOrders');
         if (output) output.innerHTML = '<tr><td colspan="6">Could not load orders. Please refresh and try again.</td></tr>';
