@@ -399,6 +399,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
 <section class="customer-page hidden" id="fundsPage">
   <h2>Add Balance</h2>
   <p class="muted">Top up your customer balance using USDT on the TRON (TRC20) network.</p>
+  <p class="usdt-message" id="usdtSetupNotice" role="status" aria-live="polite">Payment verification is still being activated. Do not send USDT yet.</p>
   <div class="usdt-panel">
     <h3>1. Create a deposit request</h3>
     <p class="muted">Enter the amount in USD. The system will generate a unique USDT amount for this deposit.</p>
@@ -506,6 +507,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     return Number(data || 0);
   }
 
+  const USDT_DEPOSITS_ENABLED = false;
   let activeUsdtDepositId = null;
   let activeUsdtDeposit = null;
   const usdtMoney = value => Number(value || 0).toFixed(2);
@@ -568,6 +570,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
   document.getElementById('usdtDepositForm')?.addEventListener('submit', async event => {
     event.preventDefault();
     if (!supabase) return showUsdtMessage('usdtCreateMessage', 'Please sign in first.', true);
+    if (!USDT_DEPOSITS_ENABLED) return showUsdtMessage('usdtCreateMessage', 'Payment verification is not active yet. Please do not send USDT.', true);
     const amount = Number(document.getElementById('usdtUsdAmount')?.value);
     if (!Number.isFinite(amount) || amount < 5 || amount > 5000 || Math.round(amount * 100) !== amount * 100) {
       return showUsdtMessage('usdtCreateMessage', 'Enter an amount from $5.00 to $5,000.00.', true);
