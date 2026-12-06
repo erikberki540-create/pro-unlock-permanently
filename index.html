@@ -481,7 +481,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
   }
   const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-  const routePath = location.pathname.replace(/\\/+$/, '') || '/';
+  const routePath = location.pathname.replace(/\/+$/, '') || '/';
   const routePageId = routePath.endsWith('/place-order.html') ? 'orderPage' : (routePath.endsWith('/dashboard.html') || routePath === '/dashboard' ? 'dashboardPage' : null);
   const authArea = document.querySelector('#authArea');
   const accountArea = document.querySelector('#accountArea');
