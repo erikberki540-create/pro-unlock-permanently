@@ -448,7 +448,7 @@ body.route-page #accountArea > .top{margin-bottom:18px}
   }
   const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-  const routePath = location.pathname.replace(/\\/+$/, '') || '/';
+  const routePath = location.pathname.replace(/\/+$/, '') || '/';
   const routePageId = (routePath === '/dashboard' || routePath.endsWith('/dashboard.html')) ? 'dashboardPage' : ((routePath === '/place-order' || routePath.endsWith('/place-order.html')) ? 'orderPage' : null);
   const authArea = document.querySelector('#authArea');
   const accountArea = document.querySelector('#accountArea');
