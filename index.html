@@ -561,6 +561,48 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     openPageFromHash();
   }
 
+  async function refreshSession() {
+    if (!supabase) return;
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) { say(sessionError.message, true); return; }
+    const session = sessionData?.session || null;
+    authArea.classList.add('hidden');
+    document.body.style.overflow = '';
+    document.body.classList.toggle('signed-in', !!session);
+    document.body.classList.toggle('customer-view', !!session);
+    document.querySelector('.home-grid').classList.toggle('hidden', !!session);
+    document.querySelector('.stats-footer').classList.toggle('hidden', !!session);
+    accountArea.classList.toggle('hidden', !session || !routePageId);
+    adminArea.classList.toggle('hidden', !session || session.user.app_metadata?.role !== 'admin');
+    if (!session) {
+      document.body.classList.remove('customer-view');
+      document.querySelector('#navState').textContent = 'CUSTOMER PORTAL';
+      document.querySelector('#accountDropdown')?.classList.remove('open');
+      document.querySelector('#accountMenuToggle')?.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    const roleLabel = session.user.app_metadata?.role === 'admin' ? 'ADMINISTRATOR' : 'CUSTOMER';
+    document.querySelector('#navState').textContent = roleLabel;
+    document.querySelector('#accountEmail').textContent = session.user.email || '';
+    document.querySelector('#dropdownAccountEmail').textContent = session.user.email || 'Signed-in account';
+    const { data: profile, error } = await supabase.from('profiles').select('first_name,last_name,city,phone').eq('id', session.user.id).maybeSingle();
+    const profileName = profile ? [profile.first_name, profile.last_name].filter(Boolean).join(' ').trim() : '';
+    const metadataName = [session.user.user_metadata?.first_name, session.user.user_metadata?.last_name].filter(Boolean).join(' ').trim();
+    const displayName = profileName || metadataName || (session.user.email ? session.user.email.split('@')[0] : 'Customer');
+    document.querySelector('#headerAccountName').textContent = displayName;
+    document.querySelector('#headerAccountRole').textContent = roleLabel;
+    await refreshWalletBalance();
+    const profileText = error ? 'Could not load profile.' :
+      (profile ? [profile.first_name, profile.last_name, profile.city, profile.phone].filter(Boolean).join(' · ') : 'Profile is being created.');
+    document.querySelector('#profileInfo').textContent = profileText;
+    document.querySelector('#profilePageInfo').textContent = profileText;
+    await loadServices();
+    await loadCustomerOrders();
+    await loadAdminOrders();
+    openPageFromHash();
+  }
+
+
   const signupPanel = document.querySelector('#signupPanel');
   const loginForm = document.querySelector('#loginForm');
   const showSignup = () => { signupPanel.classList.remove('hidden'); loginForm.classList.add('hidden'); document.querySelector('#authModalTitle').textContent = 'Create your account'; document.querySelector('#authSubtitle').textContent = 'Register to access the customer portal'; };
