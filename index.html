@@ -514,49 +514,40 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     if(el){el.textContent=message;el.style.color=isError?'#ff9b9b':'#c9b5ed';}
   }
   async function loadUsdtDeposits() {
-    const body=document.getElementById('usdtDepositHistory');
-    if(!supabase||!body)return;
-    const {data,error}=await supabase.from('usdt_deposits').select('id,requested_usd,expected_usdt,status,created_at').order('created_at',{ascending:false}).limit(25);
+    const body = document.getElementById('usdtDepositHistory');
+    if (!supabase || !body) return;
+    const { data, error } = await supabase.from('usdt_deposits')
+      .select('id,requested_usd,expected_usdt,status,created_at')
+      .order('created_at', { ascending: false }).limit(25);
     body.replaceChildren();
-    if(error){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='Could not load deposit history: '+error.message;tr.append(td);body.append(tr);return;}
-    if(!data?.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.className='muted';td.textContent='No deposits yet.';tr.append(td);body.append(tr);return;}
-    data.forEach(item=>{const tr=document.createElement('tr');const values=[new Date(item.created_at).toLocaleString(),'
-    if (!supabase) return;
-    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-    if (sessionError) { say(sessionError.message, true); return; }
-    const session = sessionData?.session || null;
-    authArea.classList.add('hidden');
-    document.body.style.overflow = '';
-    document.body.classList.toggle('signed-in', !!session);
-    document.body.classList.toggle('customer-view', !!session);
-    accountArea.classList.toggle('hidden', !session || !routePageId);
-    adminArea.classList.toggle('hidden', !session || session.user.app_metadata?.role !== 'admin');
-    if (!session) {
-      document.body.classList.remove('customer-view');
-      document.querySelector('#navState').textContent = 'CUSTOMER PORTAL';
-      document.querySelector('#accountDropdown')?.classList.remove('open');
-      document.querySelector('#accountMenuToggle')?.setAttribute('aria-expanded', 'false');
-      return;
+    if (error) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 4;
+      td.textContent = 'Could not load deposit history: ' + error.message;
+      tr.append(td); body.append(tr); return;
     }
-    const roleLabel = session.user.app_metadata?.role === 'admin' ? 'ADMINISTRATOR' : 'CUSTOMER';
-    document.querySelector('#navState').textContent = roleLabel;
-    document.querySelector('#accountEmail').textContent = session.user.email || '';
-    document.querySelector('#dropdownAccountEmail').textContent = session.user.email || 'Signed-in account';
-    const { data: profile, error } = await supabase.from('profiles').select('first_name,last_name,city,phone').eq('id', session.user.id).maybeSingle();
-    const profileName = profile ? [profile.first_name, profile.last_name].filter(Boolean).join(' ').trim() : '';
-    const metadataName = [session.user.user_metadata?.first_name, session.user.user_metadata?.last_name].filter(Boolean).join(' ').trim();
-    const displayName = profileName || metadataName || (session.user.email ? session.user.email.split('@')[0] : 'Customer');
-    document.querySelector('#headerAccountName').textContent = displayName;
-    document.querySelector('#headerAccountRole').textContent = roleLabel;
-    await refreshWalletBalance();
-    const profileText = error ? 'Could not load profile.' :
-      (profile ? [profile.first_name, profile.last_name, profile.city, profile.phone].filter(Boolean).join(' · ') : 'Profile is being created.');
-    document.querySelector('#profileInfo').textContent = profileText;
-    document.querySelector('#profilePageInfo').textContent = profileText;
-    await loadServices();
-    await loadCustomerOrders();
-    await loadAdminOrders();
-    openPageFromHash();
+    if (!data?.length) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 4; td.className = 'muted'; td.textContent = 'No deposits yet.';
+      tr.append(td); body.append(tr); return;
+    }
+    data.forEach(item => {
+      const tr = document.createElement('tr');
+      const values = [
+        new Date(item.created_at).toLocaleString(),
+        '$' + Number(item.requested_usd || 0).toFixed(2) + ' USD',
+        Number(item.expected_usdt || 0).toFixed(6) + ' USDT',
+        item.status || 'pending'
+      ];
+      values.forEach(value => {
+        const td = document.createElement('td');
+        td.textContent = String(value ?? '');
+        tr.append(td);
+      });
+      body.append(tr);
+    });
   }
 
   async function refreshSession() {
