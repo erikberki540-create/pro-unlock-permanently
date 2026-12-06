@@ -421,13 +421,13 @@ body.route-page #accountArea > .top{margin-bottom:18px}
     <section class="customer-page hidden" id="fundsPage">
   <h2>Add Balance</h2>
   <p class="muted">Top up your customer balance using USDT on the TRON (TRC20) network.</p>
-  <p class="usdt-message" id="usdtSetupNotice" role="status" aria-live="polite">Payment verification is still being activated. Do not send USDT yet.</p>
+  <p class="usdt-message" id="usdtSetupNotice" role="status" aria-live="polite">Test mode: create the 0.02 USDT request first. Send only the exact amount shown after it is created.</p>
   <div class="usdt-panel">
     <h3>1. Create a deposit request</h3>
-    <p class="muted">Enter the amount in USD. The system creates a unique USDT amount for your payment.</p>
+    <p class="muted">For this one-time server test, enter exactly $0.02. Regular deposits remain disabled.</p>
     <form id="usdtDepositForm">
       <label for="usdtUsdAmount">Amount (USD)</label>
-      <input id="usdtUsdAmount" type="number" min="5" max="5000" step="0.01" placeholder="Example: 25.00" required>
+      <input id="usdtUsdAmount" type="number" min="0.02" max="0.02" step="0.01" placeholder="0.02 test only" required>
       <button type="submit" id="usdtCreateBtn">Create deposit</button>
     </form>
     <p class="usdt-message" id="usdtCreateMessage" role="status" aria-live="polite"></p>
@@ -677,15 +677,14 @@ body.route-page #accountArea > .top{margin-bottom:18px}
   document.getElementById('usdtDepositForm')?.addEventListener('submit', async event => {
     event.preventDefault();
     if (!supabase) return showUsdtMessage('usdtCreateMessage', 'Please sign in first.', true);
-    if (!USDT_DEPOSITS_ENABLED) return showUsdtMessage('usdtCreateMessage', 'Payment verification is not active yet. Please do not send USDT.', true);
     const amount = Number(document.getElementById('usdtUsdAmount')?.value);
-    if (!Number.isFinite(amount) || amount < 5 || amount > 5000 || Math.round(amount * 100) !== amount * 100) {
-      return showUsdtMessage('usdtCreateMessage', 'Enter an amount from $5.00 to $5,000.00.', true);
+    if (amount !== 0.02) {
+      return showUsdtMessage('usdtCreateMessage', 'This temporary test accepts exactly $0.02 only. Regular deposits are still disabled.', true);
     }
     const button = document.getElementById('usdtCreateBtn');
     button.disabled = true; showUsdtMessage('usdtCreateMessage', 'Creating your secure deposit request…');
     try {
-      const { data, error } = await supabase.rpc('create_usdt_deposit', { p_usd_amount: amount });
+      const { data, error } = await supabase.rpc('create_usdt_test_deposit_002');
       if (error) throw error;
       const deposit = Array.isArray(data) ? data[0] : data;
       if (!deposit?.deposit_id || !deposit?.destination_address || !deposit?.expected_usdt) throw new Error('The deposit request could not be created. Please try again.');
