@@ -510,14 +510,6 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
   let activeUsdtDeposit = null;
   const usdtMoney = value => Number(value || 0).toFixed(2);
   function showUsdtMessage(id, message, isError=false) {
-    const el=document.getElementById(id);
-    if(el){el.textContent=message;el.style.color=isError?'#ff9b9b':'#c9b5ed';}
-  }
-
-  let activeUsdtDepositId = null;
-  let activeUsdtDeposit = null;
-  const usdtMoney = value => Number(value || 0).toFixed(2);
-  function showUsdtMessage(id, message, isError=false) {
     const el = document.getElementById(id);
     if (el) { el.textContent = message; el.style.color = isError ? '#ff9b9b' : '#c9b5ed'; }
   }
