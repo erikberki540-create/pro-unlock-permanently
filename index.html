@@ -513,42 +513,129 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     const el=document.getElementById(id);
     if(el){el.textContent=message;el.style.color=isError?'#ff9b9b':'#c9b5ed';}
   }
+
+  let activeUsdtDepositId = null;
+  let activeUsdtDeposit = null;
+  const usdtMoney = value => Number(value || 0).toFixed(2);
+  function showUsdtMessage(id, message, isError=false) {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = message; el.style.color = isError ? '#ff9b9b' : '#c9b5ed'; }
+  }
+  function renderActiveUsdtDeposit(deposit) {
+    if (!deposit) return;
+    activeUsdtDepositId = deposit.deposit_id || deposit.id || null;
+    activeUsdtDeposit = deposit;
+    const panel = document.getElementById('usdtPaymentPanel');
+    const address = document.getElementById('usdtDepositAddress');
+    const amount = document.getElementById('usdtExpectedAmount');
+    const expiry = document.getElementById('usdtExpiry');
+    if (address) address.textContent = deposit.destination_address || '';
+    if (amount) amount.textContent = Number(deposit.expected_usdt || 0).toFixed(6) + ' USDT';
+    if (expiry) expiry.textContent = deposit.expires_at ? 'Payment request expires: ' + new Date(deposit.expires_at).toLocaleString() : '';
+    panel?.classList.remove('hidden');
+  }
   async function loadUsdtDeposits() {
     const body = document.getElementById('usdtDepositHistory');
     if (!supabase || !body) return;
     const { data, error } = await supabase.from('usdt_deposits')
-      .select('id,requested_usd,expected_usdt,status,created_at')
+      .select('id,requested_usd,expected_usdt,destination_address,status,expires_at,created_at')
       .order('created_at', { ascending: false }).limit(25);
     body.replaceChildren();
     if (error) {
-      const tr = document.createElement('tr');
-      const td = document.createElement('td');
-      td.colSpan = 4;
-      td.textContent = 'Could not load deposit history: ' + error.message;
+      const tr = document.createElement('tr'), td = document.createElement('td');
+      td.colSpan = 4; td.textContent = 'Could not load deposit history: ' + error.message;
       tr.append(td); body.append(tr); return;
     }
     if (!data?.length) {
-      const tr = document.createElement('tr');
-      const td = document.createElement('td');
+      const tr = document.createElement('tr'), td = document.createElement('td');
       td.colSpan = 4; td.className = 'muted'; td.textContent = 'No deposits yet.';
-      tr.append(td); body.append(tr); return;
-    }
-    data.forEach(item => {
-      const tr = document.createElement('tr');
-      const values = [
-        new Date(item.created_at).toLocaleString(),
-        '$' + Number(item.requested_usd || 0).toFixed(2) + ' USD',
-        Number(item.expected_usdt || 0).toFixed(6) + ' USDT',
-        item.status || 'pending'
-      ];
-      values.forEach(value => {
-        const td = document.createElement('td');
-        td.textContent = String(value ?? '');
-        tr.append(td);
+      tr.append(td); body.append(tr);
+    } else {
+      data.forEach(item => {
+        const tr = document.createElement('tr');
+        const status = document.createElement('td');
+        const values = [
+          new Date(item.created_at).toLocaleString(),
+          '$' + usdtMoney(item.requested_usd) + ' USD',
+          Number(item.expected_usdt || 0).toFixed(6) + ' USDT'
+        ];
+        values.forEach(value => { const td = document.createElement('td'); td.textContent = String(value); tr.append(td); });
+        status.textContent = item.status || 'pending';
+        status.className = 'usdt-status' + (item.status === 'confirmed' ? ' confirmed' : '');
+        tr.append(status); body.append(tr);
       });
-      body.append(tr);
-    });
+    }
+    const pending = (data || []).find(item => item.status === 'pending' && item.expires_at && new Date(item.expires_at).getTime() > Date.now());
+    if (pending) renderActiveUsdtDeposit(pending);
+    else {
+      activeUsdtDepositId = null; activeUsdtDeposit = null;
+      document.getElementById('usdtPaymentPanel')?.classList.add('hidden');
+    }
   }
+
+  document.getElementById('usdtDepositForm')?.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!supabase) return showUsdtMessage('usdtCreateMessage', 'Please sign in first.', true);
+    const amount = Number(document.getElementById('usdtUsdAmount')?.value);
+    if (!Number.isFinite(amount) || amount < 5 || amount > 5000 || Math.round(amount * 100) !== amount * 100) {
+      return showUsdtMessage('usdtCreateMessage', 'Enter an amount from $5.00 to $5,000.00.', true);
+    }
+    const button = document.getElementById('usdtCreateBtn');
+    button.disabled = true; showUsdtMessage('usdtCreateMessage', 'Creating your secure deposit request…');
+    try {
+      const { data, error } = await supabase.rpc('create_usdt_deposit', { p_usd_amount: amount });
+      if (error) throw error;
+      const deposit = Array.isArray(data) ? data[0] : data;
+      if (!deposit?.deposit_id || !deposit?.destination_address || !deposit?.expected_usdt) throw new Error('The deposit request could not be created. Please try again.');
+      renderActiveUsdtDeposit(deposit);
+      document.getElementById('usdtUsdAmount').value = '';
+      showUsdtMessage('usdtCreateMessage', 'Deposit request created. Send the exact amount shown below on TRON (TRC20).');
+      showUsdtMessage('usdtCheckMessage', 'Waiting for your confirmed payment.');
+      await loadUsdtDeposits();
+    } catch (error) {
+      showUsdtMessage('usdtCreateMessage', error.message || 'Could not create deposit request.', true);
+    } finally { button.disabled = false; }
+  });
+  document.getElementById('usdtCopyAddressBtn')?.addEventListener('click', async () => {
+    const value = document.getElementById('usdtDepositAddress')?.textContent || '';
+    if (!value) return;
+    try { await navigator.clipboard.writeText(value); showUsdtMessage('usdtCheckMessage', 'Receiving address copied.'); }
+    catch { showUsdtMessage('usdtCheckMessage', 'Could not copy automatically. Please select and copy the address.', true); }
+  });
+  document.getElementById('usdtCopyAmountBtn')?.addEventListener('click', async () => {
+    const value = Number(activeUsdtDeposit?.expected_usdt || 0).toFixed(6);
+    if (!activeUsdtDeposit || !value) return;
+    try { await navigator.clipboard.writeText(value); showUsdtMessage('usdtCheckMessage', 'Exact USDT amount copied.'); }
+    catch { showUsdtMessage('usdtCheckMessage', 'Could not copy automatically. Please select and copy the amount.', true); }
+  });
+  document.getElementById('usdtRefreshHistoryBtn')?.addEventListener('click', () => loadUsdtDeposits());
+  document.getElementById('usdtCheckPaymentBtn')?.addEventListener('click', async () => {
+    if (!supabase || !activeUsdtDepositId) return showUsdtMessage('usdtCheckMessage', 'Create a deposit request first.', true);
+    const button = document.getElementById('usdtCheckPaymentBtn');
+    button.disabled = true; showUsdtMessage('usdtCheckMessage', 'Checking confirmed TRON transactions…');
+    try {
+      const { data, error } = await supabase.functions.invoke('usdt-deposit-monitor');
+      if (error) throw error;
+      const credited = Number(data?.credited || 0);
+      if (credited > 0) {
+        showUsdtMessage('usdtCheckMessage', 'Payment confirmed. Your account balance has been credited.');
+        await refreshWalletBalance();
+      } else {
+        showUsdtMessage('usdtCheckMessage', 'No matching confirmed payment found yet. The system will keep checking automatically.');
+      }
+      await loadUsdtDeposits();
+      await refreshWalletBalance();
+    } catch (error) {
+      showUsdtMessage('usdtCheckMessage', error.message || 'Payment check is temporarily unavailable.', true);
+    } finally { button.disabled = false; }
+  });
+  window.setInterval(() => {
+    const funds = document.getElementById('fundsPage');
+    if (document.visibilityState === 'visible' && funds && !funds.classList.contains('hidden')) {
+      loadUsdtDeposits().catch(() => {});
+      refreshWalletBalance().catch(() => {});
+    }
+  }, 45000);
 
   async function refreshSession() {
     if (!supabase) return;
