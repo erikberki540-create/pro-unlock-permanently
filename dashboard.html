@@ -421,13 +421,13 @@ body.route-page #accountArea > .top{margin-bottom:18px}
     <section class="customer-page hidden" id="fundsPage">
   <h2>Add Balance</h2>
   <p class="muted">Top up your customer balance using USDC on BNB Smart Chain (BEP20).</p>
-  <p class="usdt-message" id="usdcSetupNotice" role="status" aria-live="polite">USDC test mode: the administrator can create a one-time 0.10 USDC test request. Regular customer deposits are not enabled yet.</p>
+  <p class="usdt-message" id="usdcSetupNotice" role="status" aria-live="polite">USDC test mode: the administrator can create a one-time 0.01 USDC test request. Regular customer deposits are not enabled yet.</p>
   <div class="usdt-panel hidden" id="usdcAdminTestPanel">
     <h3>1. Create a test deposit request</h3>
-    <p class="muted">For the one-time server test, the exact payment amount is 0.10 USDC. Regular deposits remain disabled.</p>
+    <p class="muted">For the one-time server test, the exact payment amount is 0.01 USDC. Regular deposits remain disabled.</p>
     <form id="usdcDepositForm">
       <label for="usdcUsdAmount">Test amount</label>
-      <input id="usdcUsdAmount" type="number" min="0.10" max="0.10" step="0.01" value="0.10" readonly required>
+      <input id="usdcUsdAmount" type="number" min="0.01" max="0.01" step="0.01" value="0.01" readonly required>
       <button type="submit" id="usdcCreateBtn">Create USDC test request</button>
     </form>
     <p class="usdt-message" id="usdcCreateMessage" role="status" aria-live="polite"></p>
