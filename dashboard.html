@@ -420,35 +420,35 @@ body.route-page #accountArea > .top{margin-bottom:18px}
     <section class="customer-page hidden" id="balancePage"><h2>Credits / Balance</h2><div class="tile"><b>Current balance</b><div class="price" id="walletBalancePage">Loading balance…</div><p class="muted">Your available credit is updated automatically after each accepted order.</p></div></section>
     <section class="customer-page hidden" id="fundsPage">
   <h2>Add Balance</h2>
-  <p class="muted">Top up your customer balance using USDT on the TRON (TRC20) network.</p>
-  <p class="usdt-message" id="usdtSetupNotice" role="status" aria-live="polite">Test mode: create the 0.02 USDT request first. Send only the exact amount shown after it is created.</p>
-  <div class="usdt-panel">
-    <h3>1. Create a deposit request</h3>
-    <p class="muted">For this one-time server test, enter exactly $0.02. Regular deposits remain disabled.</p>
-    <form id="usdtDepositForm">
-      <label for="usdtUsdAmount">Amount (USD)</label>
-      <input id="usdtUsdAmount" type="number" min="0.02" max="0.02" step="0.01" placeholder="0.02 test only" required>
-      <button type="submit" id="usdtCreateBtn">Create deposit</button>
+  <p class="muted">Top up your customer balance using USDC on BNB Smart Chain (BEP20).</p>
+  <p class="usdt-message" id="usdcSetupNotice" role="status" aria-live="polite">USDC test mode: the administrator can create a one-time 0.10 USDC test request. Regular customer deposits are not enabled yet.</p>
+  <div class="usdt-panel hidden" id="usdcAdminTestPanel">
+    <h3>1. Create a test deposit request</h3>
+    <p class="muted">For the one-time server test, the exact payment amount is 0.10 USDC. Regular deposits remain disabled.</p>
+    <form id="usdcDepositForm">
+      <label for="usdcUsdAmount">Test amount</label>
+      <input id="usdcUsdAmount" type="number" min="0.10" max="0.10" step="0.01" value="0.10" readonly required>
+      <button type="submit" id="usdcCreateBtn">Create USDC test request</button>
     </form>
-    <p class="usdt-message" id="usdtCreateMessage" role="status" aria-live="polite"></p>
+    <p class="usdt-message" id="usdcCreateMessage" role="status" aria-live="polite"></p>
   </div>
-  <div class="usdt-panel hidden" id="usdtPaymentPanel">
+  <div class="usdt-panel hidden" id="usdcPaymentPanel">
     <h3>2. Send the exact amount</h3>
-    <p class="muted">Send USDT only on the TRON (TRC20) network. Send the exact amount shown below.</p>
-    <p class="muted">Network: <strong>TRON (TRC20)</strong></p>
+    <p class="muted">Send USDC only on BNB Smart Chain (BEP20). Do not use Ethereum, Polygon, TRON or another network.</p>
+    <p class="muted">Network: <strong>BNB Smart Chain (BEP20)</strong></p>
     <label>Receiving address</label>
-    <div class="usdt-row"><div class="usdt-address" id="usdtDepositAddress"></div><button type="button" class="secondary" id="usdtCopyAddressBtn">Copy address</button></div>
+    <div class="usdt-row"><div class="usdt-address" id="usdcDepositAddress"></div><button type="button" class="secondary" id="usdcCopyAddressBtn">Copy address</button></div>
     <label>Exact amount to send</label>
-    <div class="usdt-row"><strong class="usdt-address" id="usdtExpectedAmount"></strong><button type="button" class="secondary" id="usdtCopyAmountBtn">Copy amount</button></div>
-    <p class="muted" id="usdtExpiry"></p>
-    <button type="button" id="usdtCheckPaymentBtn">I have sent the payment — check</button>
-    <p class="usdt-message" id="usdtCheckMessage" role="status" aria-live="polite"></p>
+    <div class="usdt-row"><strong class="usdt-address" id="usdcExpectedAmount"></strong><button type="button" class="secondary" id="usdcCopyAmountBtn">Copy amount</button></div>
+    <p class="muted" id="usdcExpiry"></p>
+    <button type="button" id="usdcCheckPaymentBtn">I have sent the payment — check</button>
+    <p class="usdt-message" id="usdcCheckMessage" role="status" aria-live="polite"></p>
   </div>
   <div class="usdt-panel">
-    <div class="usdt-row" style="justify-content:space-between"><h3>Deposit history</h3><button type="button" class="secondary" id="usdtRefreshHistoryBtn">Refresh</button></div>
-    <div class="usdt-table-wrap"><table class="usdt-table"><thead><tr><th>Date</th><th>Requested</th><th>USDT amount</th><th>Status</th></tr></thead><tbody id="usdtDepositHistory"><tr><td colspan="4" class="muted">Loading deposits…</td></tr></tbody></table></div>
+    <div class="usdt-row" style="justify-content:space-between"><h3>Deposit history</h3><button type="button" class="secondary" id="usdcRefreshHistoryBtn">Refresh</button></div>
+    <div class="usdt-table-wrap"><table class="usdt-table"><thead><tr><th>Date</th><th>Requested</th><th>USDC amount</th><th>Status</th></tr></thead><tbody id="usdcDepositHistory"><tr><td colspan="4" class="muted">Loading deposits…</td></tr></tbody></table></div>
   </div>
-  <p class="muted">Important: send USDT on TRON (TRC20) only. Other networks or other tokens will not be credited. Never send funds before creating a deposit request. Credit is added only after the transaction is confirmed and verified.</p>
+  <p class="muted">Important: only the exact USDC amount on BNB Smart Chain (BEP20) is accepted. A deposit is credited after 15 blockchain confirmations and automatic server verification. This receiving address belongs to a Binance exchange account; confirm Binance permits the intended third-party deposits before accepting customer payments.</p>
 </section>
     <section class="customer-page hidden" id="orderPage"><h2>Place Order</h2><p class="muted">Submit a service request and follow its real status in Order History.</p><form id="customerOrderForm" class="grid order-form"><label for="orderService">Service</label><select id="orderService" required><option value="">Loading available services…</option></select><label for="orderDevice">IMEI / Serial Number</label><input id="orderDevice" required maxlength="120" autocomplete="off" placeholder="Enter device IMEI or serial number"><label for="orderModel">Device model (optional)</label><input id="orderModel" maxlength="120" placeholder="e.g. iPhone 13"><label for="orderNotes">Additional information (optional)</label><textarea id="orderNotes" rows="3" maxlength="1000" placeholder="Add details about your request"></textarea><div class="order-price-line">Service price: <strong id="orderPrice">Choose a service</strong></div><button type="submit" id="submitOrderBtn">Submit Order</button></form><p id="orderFormMessage" class="muted" role="status" aria-live="polite"></p></section>
     <section class="customer-page hidden" id="historyPage"><h2>Order History</h2><p class="muted">Your submitted orders and their current status.</p><div class="order-table-wrap"><table class="order-table"><thead><tr><th>STATUS</th><th>ORDER ID</th><th>SERVICE</th><th>PRICE</th><th>DEVICE</th><th>SUBMITTED</th></tr></thead><tbody id="customerOrders"><tr><td colspan="6" class="muted">Loading orders…</td></tr></tbody></table></div><div id="customerOrderDetail" class="order-detail hidden" aria-live="polite"></div><button type="button" class="secondary" id="refreshOrdersBtn">Refresh orders</button></section>
@@ -578,7 +578,7 @@ body.route-page #accountArea > .top{margin-bottom:18px}
     data.forEach(item => {
       const tr = document.createElement('tr');
       const kind = String(item.transaction_type || 'transaction');
-      const label = item.note || (kind === 'deposit_credit' ? 'Balance added by USDT TRC20' : kind.replace(/_/g, ' '));
+      const label = item.note || (kind === 'deposit_credit' ? 'Balance added by USDC BNB Smart Chain' : kind.replace(/_/g, ' '));
       const amount = Number(item.amount || 0);
       [new Date(item.created_at).toLocaleString(), label, moneyUsd(Math.abs(amount)), amount >= 0 ? 'Credit' : 'Debit'].forEach(value => {
         const td = document.createElement('td');
@@ -592,7 +592,7 @@ body.route-page #accountArea > .top{margin-bottom:18px}
     const body = document.getElementById('customerInvoiceRows');
     if (!supabase || !body) return;
     renderTableMessage(body, 4, 'Loading invoices…');
-    const { data, error } = await supabase.from('usdt_deposits').select('id,requested_usd,status,created_at,confirmed_at').order('created_at', { ascending: false }).limit(100);
+    const { data, error } = await supabase.from('usdc_deposits').select('id,requested_usd,status,created_at,confirmed_at').order('created_at', { ascending: false }).limit(100);
     if (error) {
       renderTableMessage(body, 4, 'Could not load invoices. Please refresh and try again.');
       console.error('Invoice load failed:', error);
@@ -603,7 +603,7 @@ body.route-page #accountArea > .top{margin-bottom:18px}
     data.forEach(item => {
       const tr = document.createElement('tr');
       const status = String(item.status || 'pending');
-      const values = [new Date(item.confirmed_at || item.created_at).toLocaleString(), 'Balance Deposit', moneyUsd(item.requested_usd), status === 'confirmed' ? 'Paid' : status === 'expired' ? 'Expired' : 'Unpaid'];
+      const values = [new Date(item.confirmed_at || item.created_at).toLocaleString(), 'Balance Deposit · USDC BSC', moneyUsd(item.requested_usd), status === 'confirmed' ? 'Paid' : status === 'expired' ? 'Expired' : 'Unpaid'];
       values.forEach((value, index) => {
         const td = document.createElement('td');
         td.textContent = String(value);
@@ -614,32 +614,31 @@ body.route-page #accountArea > .top{margin-bottom:18px}
     });
   }
 
-  const USDT_DEPOSITS_ENABLED = false;
-  let activeUsdtDepositId = null;
-  let activeUsdtDeposit = null;
-  const usdtMoney = value => Number(value || 0).toFixed(2);
-  function showUsdtMessage(id, message, isError=false) {
+  let activeUsdcDepositId = null;
+  let activeUsdcDeposit = null;
+  const usdcMoney = value => Number(value || 0).toFixed(2);
+  function showUsdcMessage(id, message, isError=false) {
     const el = document.getElementById(id);
     if (el) { el.textContent = message; el.style.color = isError ? '#ff9b9b' : '#c9b5ed'; }
   }
-  function renderActiveUsdtDeposit(deposit) {
+  function renderActiveUsdcDeposit(deposit) {
     if (!deposit) return;
-    activeUsdtDepositId = deposit.deposit_id || deposit.id || null;
-    activeUsdtDeposit = deposit;
-    const panel = document.getElementById('usdtPaymentPanel');
-    const address = document.getElementById('usdtDepositAddress');
-    const amount = document.getElementById('usdtExpectedAmount');
-    const expiry = document.getElementById('usdtExpiry');
+    activeUsdcDepositId = deposit.deposit_id || deposit.id || null;
+    activeUsdcDeposit = deposit;
+    const panel = document.getElementById('usdcPaymentPanel');
+    const address = document.getElementById('usdcDepositAddress');
+    const amount = document.getElementById('usdcExpectedAmount');
+    const expiry = document.getElementById('usdcExpiry');
     if (address) address.textContent = deposit.destination_address || '';
-    if (amount) amount.textContent = Number(deposit.expected_usdt || 0).toFixed(6) + ' USDT';
+    if (amount) amount.textContent = Number(deposit.expected_usdc || 0).toFixed(6) + ' USDC';
     if (expiry) expiry.textContent = deposit.expires_at ? 'Payment request expires: ' + new Date(deposit.expires_at).toLocaleString() : '';
     panel?.classList.remove('hidden');
   }
-  async function loadUsdtDeposits() {
-    const body = document.getElementById('usdtDepositHistory');
+  async function loadUsdcDeposits() {
+    const body = document.getElementById('usdcDepositHistory');
     if (!supabase || !body) return;
-    const { data, error } = await supabase.from('usdt_deposits')
-      .select('id,requested_usd,expected_usdt,destination_address,status,expires_at,created_at')
+    const { data, error } = await supabase.from('usdc_deposits')
+      .select('id,requested_usd,expected_usdc,destination_address,status,expires_at,created_at')
       .order('created_at', { ascending: false }).limit(25);
     body.replaceChildren();
     if (error) {
@@ -657,82 +656,78 @@ body.route-page #accountArea > .top{margin-bottom:18px}
         const status = document.createElement('td');
         const values = [
           new Date(item.created_at).toLocaleString(),
-          '$' + usdtMoney(item.requested_usd) + ' USD',
-          Number(item.expected_usdt || 0).toFixed(6) + ' USDT'
+          '$' + usdcMoney(item.requested_usd) + ' USD',
+          Number(item.expected_usdc || 0).toFixed(6) + ' USDC'
         ];
         values.forEach(value => { const td = document.createElement('td'); td.textContent = String(value); tr.append(td); });
-        status.textContent = item.status || 'pending';
+        status.textContent = item.status === 'confirmed' ? 'Paid' : item.status === 'expired' ? 'Expired' : 'Pending';
         status.className = 'usdt-status' + (item.status === 'confirmed' ? ' confirmed' : '');
         tr.append(status); body.append(tr);
       });
     }
     const pending = (data || []).find(item => item.status === 'pending' && item.expires_at && new Date(item.expires_at).getTime() > Date.now());
-    if (pending) renderActiveUsdtDeposit(pending);
+    if (pending) renderActiveUsdcDeposit(pending);
     else {
-      activeUsdtDepositId = null; activeUsdtDeposit = null;
-      document.getElementById('usdtPaymentPanel')?.classList.add('hidden');
+      activeUsdcDepositId = null; activeUsdcDeposit = null;
+      document.getElementById('usdcPaymentPanel')?.classList.add('hidden');
     }
   }
 
-  document.getElementById('usdtDepositForm')?.addEventListener('submit', async event => {
+  document.getElementById('usdcDepositForm')?.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!supabase) return showUsdtMessage('usdtCreateMessage', 'Please sign in first.', true);
-    const amount = Number(document.getElementById('usdtUsdAmount')?.value);
-    if (amount !== 0.02) {
-      return showUsdtMessage('usdtCreateMessage', 'This temporary test accepts exactly $0.02 only. Regular deposits are still disabled.', true);
-    }
-    const button = document.getElementById('usdtCreateBtn');
-    button.disabled = true; showUsdtMessage('usdtCreateMessage', 'Creating your secure deposit request…');
+    if (!supabase) return showUsdcMessage('usdcCreateMessage', 'Please sign in first.', true);
+    const button = document.getElementById('usdcCreateBtn');
+    button.disabled = true; showUsdcMessage('usdcCreateMessage', 'Creating your secure USDC test request…');
     try {
-      const { data, error } = await supabase.rpc('create_usdt_test_deposit_002');
+      const { data, error } = await supabase.rpc('create_usdc_test_deposit_010');
       if (error) throw error;
       const deposit = Array.isArray(data) ? data[0] : data;
-      if (!deposit?.deposit_id || !deposit?.destination_address || !deposit?.expected_usdt) throw new Error('The deposit request could not be created. Please try again.');
-      renderActiveUsdtDeposit(deposit);
-      document.getElementById('usdtUsdAmount').value = '';
-      showUsdtMessage('usdtCreateMessage', 'Deposit request created. Send the exact amount shown below on TRON (TRC20).');
-      showUsdtMessage('usdtCheckMessage', 'Waiting for your confirmed payment.');
-      await loadUsdtDeposits();
+      if (!deposit?.deposit_id || !deposit?.destination_address || !deposit?.expected_usdc) throw new Error('The USDC test request could not be created. Please try again.');
+      renderActiveUsdcDeposit(deposit);
+      showUsdcMessage('usdcCreateMessage', 'USDC test request created. Send the exact amount shown below on BNB Smart Chain (BEP20).');
+      showUsdcMessage('usdcCheckMessage', 'Waiting for your confirmed USDC payment.');
+      await loadUsdcDeposits();
     } catch (error) {
-      showUsdtMessage('usdtCreateMessage', error.message || 'Could not create deposit request.', true);
+      showUsdcMessage('usdcCreateMessage', error.message || 'Could not create USDC test request.', true);
     } finally { button.disabled = false; }
   });
-  document.getElementById('usdtCopyAddressBtn')?.addEventListener('click', async () => {
-    const value = document.getElementById('usdtDepositAddress')?.textContent || '';
+  document.getElementById('usdcCopyAddressBtn')?.addEventListener('click', async () => {
+    const value = document.getElementById('usdcDepositAddress')?.textContent || '';
     if (!value) return;
-    try { await navigator.clipboard.writeText(value); showUsdtMessage('usdtCheckMessage', 'Receiving address copied.'); }
-    catch { showUsdtMessage('usdtCheckMessage', 'Could not copy automatically. Please select and copy the address.', true); }
+    try { await navigator.clipboard.writeText(value); showUsdcMessage('usdcCheckMessage', 'Receiving address copied.'); }
+    catch { showUsdcMessage('usdcCheckMessage', 'Could not copy automatically. Please select and copy the address.', true); }
   });
-  document.getElementById('usdtCopyAmountBtn')?.addEventListener('click', async () => {
-    const value = Number(activeUsdtDeposit?.expected_usdt || 0).toFixed(6);
-    if (!activeUsdtDeposit || !value) return;
-    try { await navigator.clipboard.writeText(value); showUsdtMessage('usdtCheckMessage', 'Exact USDT amount copied.'); }
-    catch { showUsdtMessage('usdtCheckMessage', 'Could not copy automatically. Please select and copy the amount.', true); }
+  document.getElementById('usdcCopyAmountBtn')?.addEventListener('click', async () => {
+    const value = Number(activeUsdcDeposit?.expected_usdc || 0).toFixed(6);
+    if (!activeUsdcDeposit || !value) return;
+    try { await navigator.clipboard.writeText(value); showUsdcMessage('usdcCheckMessage', 'Exact USDC amount copied.'); }
+    catch { showUsdcMessage('usdcCheckMessage', 'Could not copy automatically. Please select and copy the amount.', true); }
   });
-  document.getElementById('usdtRefreshHistoryBtn')?.addEventListener('click', () => loadUsdtDeposits());
-  document.getElementById('usdtCheckPaymentBtn')?.addEventListener('click', async () => {
-    if (!supabase || !activeUsdtDepositId) return showUsdtMessage('usdtCheckMessage', 'Create a deposit request first.', true);
-    const button = document.getElementById('usdtCheckPaymentBtn');
-    button.disabled = true; showUsdtMessage('usdtCheckMessage', 'Checking confirmed TRON transactions…');
+  document.getElementById('usdcRefreshHistoryBtn')?.addEventListener('click', () => loadUsdcDeposits());
+  document.getElementById('usdcCheckPaymentBtn')?.addEventListener('click', async () => {
+    if (!supabase || !activeUsdcDepositId) return showUsdcMessage('usdcCheckMessage', 'Create a test request first.', true);
+    const button = document.getElementById('usdcCheckPaymentBtn');
+    button.disabled = true; showUsdcMessage('usdcCheckMessage', 'Checking confirmed BNB Smart Chain transactions…');
     try {
-      const { data, error } = await supabase.functions.invoke('usdt-deposit-monitor');
+      const { data, error } = await supabase.functions.invoke('usdc-deposit-monitor');
       if (error) throw error;
       const credited = Number(data?.credited || 0);
-      if (credited > 0) showUsdtMessage('usdtCheckMessage', 'Payment confirmed. Your account balance has been credited.');
-      else showUsdtMessage('usdtCheckMessage', 'No matching confirmed payment found yet. The system will keep checking automatically.');
-      await loadUsdtDeposits();
+      if (credited > 0) showUsdcMessage('usdcCheckMessage', 'Payment confirmed. Your Dashboard balance has been credited.');
+      else showUsdcMessage('usdcCheckMessage', 'Payment not confirmed yet. The server will continue checking automatically.');
+      await loadUsdcDeposits();
       await refreshWalletBalance();
     } catch (error) {
-      showUsdtMessage('usdtCheckMessage', error.message || 'Payment check is temporarily unavailable.', true);
+      showUsdcMessage('usdcCheckMessage', error.message || 'Payment check is temporarily unavailable.', true);
     } finally { button.disabled = false; }
   });
   window.setInterval(() => {
     const funds = document.getElementById('fundsPage');
     if (document.visibilityState === 'visible' && funds && !funds.classList.contains('hidden')) {
-      loadUsdtDeposits().catch(() => {});
+      supabase?.functions.invoke('usdc-deposit-monitor').catch(() => {});
+      loadUsdcDeposits().catch(() => {});
       refreshWalletBalance().catch(() => {});
     }
-  }, 45000);
+  }, 30000);
 
   async function refreshSession() {
     if (!supabase) return;
@@ -747,6 +742,7 @@ body.route-page #accountArea > .top{margin-bottom:18px}
     document.querySelector('.stats-footer').classList.toggle('hidden', !!session);
     accountArea.classList.toggle('hidden', !session || !routePageId);
     adminArea.classList.toggle('hidden', !session || session.user.app_metadata?.role !== 'admin');
+    document.getElementById('usdcAdminTestPanel')?.classList.toggle('hidden', session?.user?.app_metadata?.role !== 'admin');
     if (!session) {
       document.body.classList.remove('customer-view');
       document.querySelector('#navState').textContent = 'CUSTOMER PORTAL';
@@ -810,7 +806,7 @@ body.route-page #accountArea > .top{margin-bottom:18px}
     targetPage.classList.remove('hidden');
     accountDropdown?.classList.remove('open');
     accountMenuToggle?.setAttribute('aria-expanded', 'false');
-    if (pageId === 'fundsPage') { loadUsdtDeposits(); }
+    if (pageId === 'fundsPage') { loadUsdcDeposits(); }
     if (pageId === 'statementPage') { loadCustomerStatement().catch(() => {}); }
     if (pageId === 'invoicePage') { loadCustomerInvoices().catch(() => {}); }
     if (pageId === 'historyPage') {
