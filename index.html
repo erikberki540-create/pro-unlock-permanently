@@ -564,8 +564,6 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
     if (sessionError) { say(sessionError.message, true); return; }
     const session = sessionData?.session || null;
-    authArea.classList.add('hidden');
-    document.body.style.overflow = '';
     document.body.classList.toggle('signed-in', !!session);
     document.body.classList.toggle('customer-view', !!session);
     accountArea.classList.toggle('hidden', !session || !routePageId);
@@ -577,6 +575,8 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
       document.querySelector('#accountMenuToggle')?.setAttribute('aria-expanded', 'false');
       return;
     }
+    authArea.classList.add('hidden');
+    document.body.style.overflow = '';
     const roleLabel = session.user.app_metadata?.role === 'admin' ? 'ADMINISTRATOR' : 'CUSTOMER';
     document.querySelector('#navState').textContent = roleLabel;
     document.querySelector('#accountEmail').textContent = session.user.email || '';
