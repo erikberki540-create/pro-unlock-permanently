@@ -1258,6 +1258,51 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
 })();
 </script>
 
+
+<script type="module" id="login-submit-recovery">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+  (() => {
+    const form = document.getElementById('loginForm');
+    if (!form) return;
+
+    const client = createClient(
+      'https://zqjrbakzgdcxskmwrkre.supabase.co',
+      'sb_publishable_0hS-u5WjcCu5vfzOQn0TyA_M4BcHaNy'
+    );
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+
+      const email = document.getElementById('loginEmail')?.value?.trim() || '';
+      const password = document.getElementById('loginPassword')?.value || '';
+      const button = form.querySelector('.auth-submit');
+      const status = document.getElementById('status');
+
+      if (!email || !password) {
+        if (status) { status.textContent = 'Enter your email address and password.'; status.style.color = '#ff9b9b'; }
+        return;
+      }
+
+      if (button) { button.disabled = true; button.textContent = 'Signing in…'; }
+      if (status) { status.textContent = 'Signing in…'; status.style.color = '#c9b5ed'; }
+
+      try {
+        const { data, error } = await client.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        if (!data?.session) throw new Error('Sign-in did not return an active session.');
+        if (status) { status.textContent = 'Signed in. Opening Dashboard…'; status.style.color = '#65e6b2'; }
+        window.location.replace('/dashboard.html');
+      } catch (error) {
+        if (status) { status.textContent = error?.message || 'Login failed. Please try again.'; status.style.color = '#ff9b9b'; }
+      } finally {
+        if (button) { button.disabled = false; button.textContent = 'Log In'; }
+      }
+    }, true);
+  })();
+</script>
+
 </body>
 </html>
 +usdtMoney(item.requested_usd),' '+Number(item.expected_usdt).toFixed(6),item.status==='confirmed'?'Confirmed':item.status==='expired'?'Expired':'Waiting for payment'];values.forEach((value,i)=>{const td=document.createElement('td');td.textContent=String(value).trim();if(i===3){td.className='usdt-status '+item.status;}tr.append(td);});body.append(tr);});
