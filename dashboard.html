@@ -383,8 +383,8 @@ body.route-page #accountArea > .top{margin-bottom:18px}
           <div class="balance-title">Available Balance</div>
           <div class="balance-amount" id="dashboardBalance">Balance unavailable</div>
           <div class="balance-subgrid">
-            <div><span>Locked Balance</span><strong>Not connected</strong></div>
-            <div><span>Total Receipts</span><strong>Not connected</strong></div>
+            <div><span>Locked Balance</span><strong id="dashboardLockedBalance">Not tracked</strong></div>
+            <div><span>Total Receipts</span><strong id="dashboardTotalReceipts">Loading…</strong></div>
           </div>
           <button type="button" class="add-balance-button" data-page="fundsPage">⊕ &nbsp; Add Balance</button>
         </div>
@@ -439,8 +439,14 @@ body.route-page #accountArea > .top{margin-bottom:18px}
 </section>
     <section class="customer-page hidden" id="orderPage"><h2>Place Order</h2><p class="muted">Submit a service request and follow its real status in Order History.</p><form id="customerOrderForm" class="grid order-form"><label for="orderService">Service</label><select id="orderService" required><option value="">Loading available services…</option></select><label for="orderDevice">IMEI / Serial Number</label><input id="orderDevice" required maxlength="120" autocomplete="off" placeholder="Enter device IMEI or serial number"><label for="orderModel">Device model (optional)</label><input id="orderModel" maxlength="120" placeholder="e.g. iPhone 13"><label for="orderNotes">Additional information (optional)</label><textarea id="orderNotes" rows="3" maxlength="1000" placeholder="Add details about your request"></textarea><div class="order-price-line">Service price: <strong id="orderPrice">Choose a service</strong></div><button type="submit" id="submitOrderBtn">Submit Order</button></form><p id="orderFormMessage" class="muted" role="status" aria-live="polite"></p></section>
     <section class="customer-page hidden" id="historyPage"><h2>Order History</h2><p class="muted">Your submitted orders and their current status.</p><div class="order-table-wrap"><table class="order-table"><thead><tr><th>STATUS</th><th>ORDER ID</th><th>SERVICE</th><th>PRICE</th><th>DEVICE</th><th>SUBMITTED</th></tr></thead><tbody id="customerOrders"><tr><td colspan="6" class="muted">Loading orders…</td></tr></tbody></table></div><div id="customerOrderDetail" class="order-detail hidden" aria-live="polite"></div><button type="button" class="secondary" id="refreshOrdersBtn">Refresh orders</button></section>
-    <section class="customer-page hidden" id="statementPage"><h2>Statement</h2><p class="muted">Account statements are not available yet because transaction records are not connected.</p></section>
-    <section class="customer-page hidden" id="invoicePage"><h2>Invoice</h2><p class="muted">Invoices will appear here when order and billing records are connected.</p></section>
+    <section class="customer-page hidden" id="statementPage">
+      <div class="page-heading-row"><div><h2>Statement</h2><p class="muted">Your wallet credits and debits recorded on Pro Unlock.</p></div><button type="button" class="secondary" id="refreshStatementBtn">Refresh</button></div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Type</th></tr></thead><tbody id="customerStatementRows"><tr><td colspan="4" class="muted">Loading transactions…</td></tr></tbody></table></div>
+    </section>
+    <section class="customer-page hidden" id="invoicePage">
+      <div class="page-heading-row"><div><h2>Invoice</h2><p class="muted">Your balance deposit requests and payment status.</p></div><button type="button" class="secondary" id="refreshInvoicesBtn">Refresh</button></div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Status</th></tr></thead><tbody id="customerInvoiceRows"><tr><td colspan="4" class="muted">Loading invoices…</td></tr></tbody></table></div>
+    </section>
     <section class="customer-page hidden" id="profilePage"><h2>Profile</h2><div class="dashboard-info-card"><p id="profilePageInfo" class="muted">Your profile details will appear here.</p></div></section>
     <section class="customer-page hidden" id="passwordPage"><h2>Password</h2><p class="muted">Use the password reset option on the login screen to securely change your password.</p><button type="button" class="dashboard-link" id="openPasswordReset">Request password reset →</button></section>
     <section class="customer-page hidden" id="securityPage"><h2>Security</h2><p class="muted">Account security settings are managed by your sign-in provider. No additional security controls are connected here yet.</p></section>
@@ -517,6 +523,83 @@ body.route-page #accountArea > .top{margin-bottom:18px}
   }
 
 
+
+
+  const moneyUsd = value => '$' + Number(value || 0).toFixed(2) + ' USD';
+  function renderTableMessage(body, columns, message) {
+    if (!body) return;
+    body.replaceChildren();
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = columns;
+    td.className = 'muted';
+    td.textContent = message;
+    tr.append(td);
+    body.append(tr);
+  }
+  async function loadWalletSummary() {
+    if (!supabase) return;
+    const total = document.getElementById('dashboardTotalReceipts');
+    if (total) total.textContent = 'Loading…';
+    const { data, error } = await supabase.from('wallet_transactions').select('amount').eq('transaction_type', 'deposit_credit');
+    if (error) {
+      if (total) total.textContent = 'Unavailable';
+      console.error('Wallet summary failed:', error);
+      return;
+    }
+    const receipts = (data || []).reduce((sum, row) => sum + Math.max(0, Number(row.amount || 0)), 0);
+    if (total) total.textContent = moneyUsd(receipts);
+  }
+  async function loadCustomerStatement() {
+    const body = document.getElementById('customerStatementRows');
+    if (!supabase || !body) return;
+    renderTableMessage(body, 4, 'Loading transactions…');
+    const { data, error } = await supabase.from('wallet_transactions').select('amount,transaction_type,note,created_at').order('created_at', { ascending: false }).limit(100);
+    if (error) {
+      renderTableMessage(body, 4, 'Could not load statement. Please refresh and try again.');
+      console.error('Statement load failed:', error);
+      return;
+    }
+    if (!data?.length) return renderTableMessage(body, 4, 'No wallet transactions yet.');
+    body.replaceChildren();
+    data.forEach(item => {
+      const tr = document.createElement('tr');
+      const kind = String(item.transaction_type || 'transaction');
+      const label = item.note || (kind === 'deposit_credit' ? 'Balance added by USDT TRC20' : kind.replace(/_/g, ' '));
+      const amount = Number(item.amount || 0);
+      [new Date(item.created_at).toLocaleString(), label, moneyUsd(Math.abs(amount)), amount >= 0 ? 'Credit' : 'Debit'].forEach(value => {
+        const td = document.createElement('td');
+        td.textContent = String(value);
+        tr.append(td);
+      });
+      body.append(tr);
+    });
+  }
+  async function loadCustomerInvoices() {
+    const body = document.getElementById('customerInvoiceRows');
+    if (!supabase || !body) return;
+    renderTableMessage(body, 4, 'Loading invoices…');
+    const { data, error } = await supabase.from('usdt_deposits').select('id,requested_usd,status,created_at,confirmed_at').order('created_at', { ascending: false }).limit(100);
+    if (error) {
+      renderTableMessage(body, 4, 'Could not load invoices. Please refresh and try again.');
+      console.error('Invoice load failed:', error);
+      return;
+    }
+    if (!data?.length) return renderTableMessage(body, 4, 'No balance deposits yet.');
+    body.replaceChildren();
+    data.forEach(item => {
+      const tr = document.createElement('tr');
+      const status = String(item.status || 'pending');
+      const values = [new Date(item.confirmed_at || item.created_at).toLocaleString(), 'Balance Deposit', moneyUsd(item.requested_usd), status === 'confirmed' ? 'Paid' : status === 'expired' ? 'Expired' : 'Unpaid'];
+      values.forEach((value, index) => {
+        const td = document.createElement('td');
+        td.textContent = String(value);
+        if (index === 3) td.className = status === 'confirmed' ? 'usdt-status confirmed' : 'usdt-status';
+        tr.append(td);
+      });
+      body.append(tr);
+    });
+  }
 
   const USDT_DEPOSITS_ENABLED = false;
   let activeUsdtDepositId = null;
@@ -670,6 +753,7 @@ body.route-page #accountArea > .top{margin-bottom:18px}
     document.querySelector('#headerAccountName').textContent = displayName;
     document.querySelector('#headerAccountRole').textContent = roleLabel;
     await refreshWalletBalance();
+    await loadWalletSummary();
     const profileText = error ? 'Could not load profile.' :
       (profile ? [profile.first_name, profile.last_name, profile.city, profile.phone].filter(Boolean).join(' · ') : 'Profile is being created.');
     document.querySelector('#profileInfo').textContent = profileText;
@@ -678,6 +762,8 @@ body.route-page #accountArea > .top{margin-bottom:18px}
     await loadCustomerOrders();
     await loadAdminOrders();
     openPageFromHash();
+    if (document.getElementById('statementPage') && !document.getElementById('statementPage').classList.contains('hidden')) loadCustomerStatement().catch(() => {});
+    if (document.getElementById('invoicePage') && !document.getElementById('invoicePage').classList.contains('hidden')) loadCustomerInvoices().catch(() => {});
   }
 
   const signupPanel = document.querySelector('#signupPanel');
@@ -713,6 +799,8 @@ body.route-page #accountArea > .top{margin-bottom:18px}
     accountDropdown?.classList.remove('open');
     accountMenuToggle?.setAttribute('aria-expanded', 'false');
     if (pageId === 'fundsPage') { loadUsdtDeposits(); }
+    if (pageId === 'statementPage') { loadCustomerStatement().catch(() => {}); }
+    if (pageId === 'invoicePage') { loadCustomerInvoices().catch(() => {}); }
     if (pageId === 'historyPage') {
       loadCustomerOrders().catch(error => {
         const output = document.querySelector('#customerOrders');
@@ -722,6 +810,9 @@ body.route-page #accountArea > .top{margin-bottom:18px}
     }
     document.body.classList.add('customer-view');
   }
+
+  document.getElementById('refreshStatementBtn')?.addEventListener('click', () => loadCustomerStatement().catch(() => {}));
+  document.getElementById('refreshInvoicesBtn')?.addEventListener('click', () => loadCustomerInvoices().catch(() => {}));
 
   // Attach navigation directly to each real menu item and portal button.
   // This avoids relying on a delegated click target inside the account dropdown.
