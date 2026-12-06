@@ -66,7 +66,6 @@
     /* Customer dashboard: teal styling inspired by the supplied reference */
     .signed-in #accountArea{background:#fff;color:#164f50;border:1px solid #e3e8e8;border-radius:4px;padding:24px 18px;box-shadow:none;margin-top:22px}
     /* Customer sections behave like separate portal pages, not content below the homepage. */
-    body.signed-in #home,body.signed-in .feature-strip{display:none!important}
     body.signed-in #accountArea{margin-top:0;min-height:calc(100vh - 92px);border-radius:0}
     .signed-in #accountArea>.top{padding:0 10px 18px;border-bottom:1px solid #e5eaea}
     .signed-in #accountArea>.top h2{color:#087f7d}
@@ -482,7 +481,8 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
   }
   const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-  const routePageId = location.pathname.endsWith('/place-order.html') ? 'orderPage' : 'dashboardPage';
+  const routePath = location.pathname.replace(/\\/+$/, '') || '/';
+  const routePageId = routePath.endsWith('/place-order.html') ? 'orderPage' : (routePath.endsWith('/dashboard.html') || routePath === '/dashboard' ? 'dashboardPage' : null);
   const authArea = document.querySelector('#authArea');
   const accountArea = document.querySelector('#accountArea');
   const adminArea = document.querySelector('#adminArea');
@@ -529,8 +529,6 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     document.body.style.overflow = '';
     document.body.classList.toggle('signed-in', !!session);
     document.body.classList.toggle('customer-view', !!session);
-    document.querySelector('.home-grid').classList.toggle('hidden', !!session);
-    document.querySelector('.stats-footer').classList.toggle('hidden', !!session);
     accountArea.classList.toggle('hidden', !session || !routePageId);
     adminArea.classList.toggle('hidden', !session || session.user.app_metadata?.role !== 'admin');
     if (!session) {
@@ -570,8 +568,6 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     document.body.style.overflow = '';
     document.body.classList.toggle('signed-in', !!session);
     document.body.classList.toggle('customer-view', !!session);
-    document.querySelector('.home-grid').classList.toggle('hidden', !!session);
-    document.querySelector('.stats-footer').classList.toggle('hidden', !!session);
     accountArea.classList.toggle('hidden', !session || !routePageId);
     adminArea.classList.toggle('hidden', !session || session.user.app_metadata?.role !== 'admin');
     if (!session) {
@@ -626,6 +622,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
   });
   document.querySelector('#menuLogoutBtn')?.addEventListener('click', () => document.querySelector('#logoutBtn').click());
   function showCustomerPage(pageId) {
+    if (!document.body.classList.contains('signed-in')) return;
     const targetPage = document.getElementById(pageId);
     if (!targetPage || !targetPage.classList.contains('customer-page')) return;
     const accountArea = document.querySelector('#accountArea');
@@ -854,6 +851,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
         say(error.message, true);
       } else {
         say('Signed in successfully.');
+        history.replaceState(null, '', window.location.pathname + window.location.search + '#home');
         await refreshSession();
       }
     } catch (error) {
@@ -991,12 +989,12 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
 
 
   const orderServiceSelect=document.querySelector('#orderService'),orderPriceLabel=document.querySelector('#orderPrice'),customerOrdersBox=document.querySelector('#customerOrders'),customerOrderDetail=document.querySelector('#customerOrderDetail'),orderFormMessage=document.querySelector('#orderFormMessage');
-  const orderStatusLabel=status=>({pending:'Success',processing:'Processing',completed:'Success',cancelled:'Cancelled'}[status]||'Pending');
+  const orderStatusLabel=status=>({pending:'Pending',processing:'Processing',completed:'Success',cancelled:'Cancelled'}[status]||'Pending');
   const displayDate=value=>value?new Date(value).toLocaleString():'—';
   function updateOrderServiceOptions(services){if(!orderServiceSelect)return;const previous=orderServiceSelect.value;orderServiceSelect.replaceChildren(new Option('Choose a service',''));(services||[]).forEach(service=>{const option=new Option(service.name,service.id);option.dataset.name=service.name;option.dataset.price=String(service.price);orderServiceSelect.add(option)});if(services?.some(service=>String(service.id)===previous))orderServiceSelect.value=previous;updateOrderPrice()}
   function updateOrderPrice(){const option=orderServiceSelect?.selectedOptions?.[0];orderPriceLabel.textContent=option?.value?'$'+Number(option.dataset.price||0).toFixed(2)+' USD':'Choose a service'}
   orderServiceSelect?.addEventListener('change',updateOrderPrice);
-  function statusPill(status){const pill=document.createElement('span');pill.className='order-status '+(status==='pending'?'completed':status||'pending');pill.textContent=orderStatusLabel(status);return pill}
+  function statusPill(status){const pill=document.createElement('span');pill.className='order-status '+(status||'pending');pill.textContent=orderStatusLabel(status);return pill}
   function showCustomerOrderDetail(order) {
     customerOrderDetail.classList.remove('hidden');
     customerOrderDetail.replaceChildren();
@@ -1259,49 +1257,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
 </script>
 
 
-<script type="module" id="login-submit-recovery">
-  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-  (() => {
-    const form = document.getElementById('loginForm');
-    if (!form) return;
-
-    const client = createClient(
-      'https://zqjrbakzgdcxskmwrkre.supabase.co',
-      'sb_publishable_0hS-u5WjcCu5vfzOQn0TyA_M4BcHaNy'
-    );
-
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-
-      const email = document.getElementById('loginEmail')?.value?.trim() || '';
-      const password = document.getElementById('loginPassword')?.value || '';
-      const button = form.querySelector('.auth-submit');
-      const status = document.getElementById('status');
-
-      if (!email || !password) {
-        if (status) { status.textContent = 'Enter your email address and password.'; status.style.color = '#ff9b9b'; }
-        return;
-      }
-
-      if (button) { button.disabled = true; button.textContent = 'Signing in…'; }
-      if (status) { status.textContent = 'Signing in…'; status.style.color = '#c9b5ed'; }
-
-      try {
-        const { data, error } = await client.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        if (!data?.session) throw new Error('Sign-in did not return an active session.');
-        if (status) { status.textContent = 'Signed in. Opening Dashboard…'; status.style.color = '#65e6b2'; }
-        window.location.replace('/dashboard.html');
-      } catch (error) {
-        if (status) { status.textContent = error?.message || 'Login failed. Please try again.'; status.style.color = '#ff9b9b'; }
-      } finally {
-        if (button) { button.disabled = false; button.textContent = 'Log In'; }
-      }
-    }, true);
-  })();
-</script>
 
 </body>
 </html>
