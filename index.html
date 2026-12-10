@@ -925,7 +925,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
         say(error.message, true);
       } else {
         say('Signed in successfully.');
-        window.location.assign('/dashboard.html');
+        window.location.assign('/');
       }
     } catch (error) {
       say(error?.message || 'Login failed. Please try again.', true);
