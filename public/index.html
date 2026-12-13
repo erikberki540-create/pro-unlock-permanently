@@ -1138,6 +1138,61 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
   @media(prefers-reduced-motion:reduce){#snowfall{display:none}}
 </style>
 <div id="snowfall" aria-hidden="true"></div>
+
+<script type="module" id="login-submit-fallback">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+  (() => {
+    const form = document.getElementById('loginForm');
+    const button = form?.querySelector('.auth-submit');
+    const feedback = document.getElementById('authFeedback');
+    if (!form || !button) return;
+    const client = createClient(
+      'https://zqjrbakzgdcxskmwrkre.supabase.co',
+      'sb_publishable_0hS-u5WjcCu5vfzOQn0TyA_M4BcHaNy'
+    );
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const email = document.getElementById('loginEmail')?.value.trim();
+      const password = document.getElementById('loginPassword')?.value;
+      const show = (message, success=false) => {
+        if (feedback) {
+          feedback.textContent = message;
+          feedback.classList.add('visible');
+          feedback.classList.toggle('success', success);
+        } else {
+          const status = document.getElementById('status');
+          if (status) status.textContent = message;
+        }
+      };
+      if (!email || !password) {
+        show('Enter your email address and password.');
+        return;
+      }
+      button.disabled = true;
+      button.textContent = 'Signing in…';
+      show('Connecting to your account…');
+      try {
+        const { data, error } = await client.auth.signInWithPassword({ email, password });
+        if (error) {
+          show(error.message);
+          return;
+        }
+        if (!data?.session) {
+          show('Sign-in did not return a session. Please try again.');
+          return;
+        }
+        show('Signed in. Opening your dashboard…', true);
+        window.location.reload();
+      } catch (error) {
+        show(error?.message || 'Could not connect to the login service.');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Log In';
+      }
+    }, true);
+  })();
+</script>
 <script id="snowfall-script">
   (() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
