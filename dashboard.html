@@ -1222,6 +1222,11 @@ body.route-page #accountArea > .top{margin-bottom:18px}
       orderFormMessage.textContent = 'Choose a service and enter the device IMEI or serial number.';
       return;
     }
+    const ownershipConfirmed = window.confirm('I confirm that I own this device or am authorized to register it. Continue?');
+    if (!ownershipConfirmed) {
+      orderFormMessage.textContent = 'Device registration was cancelled. Confirm authorization before submitting the order.';
+      return;
+    }
     window.__proUnlockOrderSubmitting = true;
     const button = document.querySelector('#submitOrderBtn');
     button.disabled = true;
@@ -1246,10 +1251,47 @@ body.route-page #accountArea > .top{margin-bottom:18px}
         }
         return;
       }
+      let registrationMessage = 'Device registration could not be completed automatically. Please contact support.';
+      try {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const session = sessionData?.session;
+        if (session?.access_token) {
+          const { data: savedOrders, error: lookupError } = await supabase
+            .from('orders')
+            .select('id')
+            .eq('user_id', session.user.id)
+            .eq('device_identifier', identifier)
+            .order('created_at', { ascending: false })
+            .limit(1);
+          if (!lookupError && savedOrders?.[0]?.id) {
+            const identifierType = /^\\d{15}$/.test(identifier) ? 'imei' : 'serial';
+            const registrationResponse = await fetch('/api/devices/register', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: 'Bearer ' + session.access_token
+              },
+              body: JSON.stringify({
+                identifier_type: identifierType,
+                device_identifier: identifier,
+                device_model: document.querySelector('#orderModel').value.trim() || null,
+                order_id: savedOrders[0].id,
+                ownership_confirmed: true
+              })
+            });
+            const registrationResult = await registrationResponse.json().catch(() => ({}));
+            registrationMessage = registrationResponse.ok
+              ? (registrationResult.status === 'already_registered' ? 'Device was already registered.' : 'Device registered automatically.')
+              : (registrationResult.error || registrationMessage);
+          }
+        }
+      } catch (registrationError) {
+        console.error('Device registration failed:', registrationError);
+      }
       document.querySelector('#customerOrderForm').reset();
       updateOrderPrice();
       await refreshWalletBalance();
-      orderFormMessage.textContent = 'Success! Your order was received and the service price was deducted from your balance.';
+      orderFormMessage.textContent = 'Success! Your order was received and the service price was deducted from your balance. ' + registrationMessage;
       await loadCustomerOrders();
       showCustomerPage('historyPage');
     } catch (submitError) {
