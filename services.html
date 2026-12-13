@@ -293,6 +293,21 @@ document.querySelector('#requestForm').addEventListener('submit', async event =>
     message.textContent = 'Vyplň IMEI alebo sériové číslo.';
     return;
   }
+  if (/^\\d{15}$/.test(deviceIdentifier)) {
+    let checksum = 0;
+    for (let i = 0; i < deviceIdentifier.length; i++) {
+      let digit = Number(deviceIdentifier[i]);
+      if (i % 2 === 1) { digit *= 2; if (digit > 9) digit -= 9; }
+      checksum += digit;
+    }
+    if (checksum % 10 !== 0) {
+      message.textContent = 'IMEI nie je platné. Skontroluj všetkých 15 číslic.';
+      return;
+    }
+  } else if (!/^[A-Za-z0-9-]{5,64}$/.test(deviceIdentifier)) {
+    message.textContent = 'Zadaj platné sériové číslo (5 až 64 znakov) alebo platné 15-miestne IMEI.';
+    return;
+  }
   const ownershipConfirmed = window.confirm('Potvrdzujem, že som vlastníkom tohto zariadenia alebo mám oprávnenie ho zaregistrovať. Pokračovať?');
   if (!ownershipConfirmed) {
     message.textContent = 'Registrácia zariadenia bola zrušená. Objednávku môžeš odoslať po potvrdení oprávnenia.';
