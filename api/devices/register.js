@@ -55,6 +55,39 @@ export default async function handler(req, res) {
     const user = await userResponse.json();
     if (!user?.id) return json(res, 401, { error: "Používateľa sa nepodarilo overiť." });
 
+    const existingParams = new URLSearchParams({
+      select: "id,order_id,identifier_type,device_identifier,device_model,status,created_at",
+      user_id: "eq." + user.id,
+      identifier_type: "eq." + identifierType,
+      device_identifier: "eq." + identifier,
+      limit: "1"
+    });
+    const existingResponse = await fetch(SUPABASE_URL + "/rest/v1/device_registrations?" + existingParams, {
+      headers: { apikey: SUPABASE_PUBLIC_KEY, Authorization: "Bearer " + accessToken }
+    });
+    if (!existingResponse.ok) return json(res, 502, { error: "Nepodarilo sa skontrolovať existujúcu registráciu." });
+    const existingRows = await existingResponse.json();
+    if (existingRows?.[0]) {
+      return json(res, 200, { status: "already_registered", registration: existingRows[0] });
+    }
+
+    const orderId = typeof req.body?.order_id === "string" ? req.body.order_id.trim() : "";
+    if (orderId) {
+      const orderParams = new URLSearchParams({
+        select: "id",
+        id: "eq." + orderId,
+        user_id: "eq." + user.id,
+        device_identifier: "eq." + identifier,
+        limit: "1"
+      });
+      const orderResponse = await fetch(SUPABASE_URL + "/rest/v1/orders?" + orderParams, {
+        headers: { apikey: SUPABASE_PUBLIC_KEY, Authorization: "Bearer " + accessToken }
+      });
+      if (!orderResponse.ok) return json(res, 502, { error: "Nepodarilo sa overiť objednávku." });
+      const matchingOrders = await orderResponse.json();
+      if (!matchingOrders?.[0]) return json(res, 400, { error: "Objednávka nepatrí tomuto účtu alebo zariadeniu." });
+    }
+
     const insertResponse = await fetch(SUPABASE_URL + "/rest/v1/device_registrations", {
       method: "POST",
       headers: {
@@ -65,6 +98,7 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         user_id: user.id,
+        order_id: orderId || null,
         identifier_type: identifierType,
         device_identifier: identifier,
         device_model: model || null,
