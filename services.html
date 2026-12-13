@@ -341,7 +341,7 @@ document.querySelector('#requestForm').addEventListener('submit', async event =>
 
     let registrationMessage = 'Zariadenie sa nepodarilo zaregistrovať automaticky. Kontaktuj podporu.';
     try {
-      const identifierType = /^\\d{15}$/.test(deviceIdentifier) ? 'imei' : 'serial';
+      const identifierType = /^\d{15}$/.test(deviceIdentifier) ? 'imei' : 'serial';
       const registrationResponse = await fetch('/api/devices/register', {
         method: 'POST',
         headers: {
