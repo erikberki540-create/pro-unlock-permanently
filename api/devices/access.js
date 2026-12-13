@@ -8,7 +8,7 @@ function json(res, status, body) {
 }
 
 function validImei(value) {
-  if (!/^\\d{15}$/.test(value)) return false;
+  if (!/^\d{15}$/.test(value)) return false;
   let sum = 0;
   for (let i = 0; i < 15; i++) {
     let n = Number(value[i]);
