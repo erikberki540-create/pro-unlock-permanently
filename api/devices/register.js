@@ -31,15 +31,21 @@ export default async function handler(req, res) {
   const accessToken = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
   if (!accessToken) return json(res, 401, { error: "Prihláste sa." });
 
-  const imei = String(req.body?.imei || "").replace(/\s+/g, "");
-  const serialNumber = String(req.body?.serial_number || "").trim();
-  const model = String(req.body?.model || "").trim().slice(0, 120);
-
-  if (imei && !validImei(imei)) return json(res, 400, { error: "IMEI musí byť platné 15-miestne číslo." });
-  if (serialNumber && !/^[A-Za-z0-9-]{6,64}$/.test(serialNumber)) {
+  const identifierType = String(req.body?.identifier_type || "").toLowerCase();
+  const identifier = String(req.body?.device_identifier || "").trim();
+  const model = String(req.body?.device_model || "").trim().slice(0, 120);
+  if (!["imei", "serial"].includes(identifierType)) {
+    return json(res, 400, { error: "Typ identifikátora musí byť imei alebo serial." });
+  }
+  if (identifierType === "imei" && !validImei(identifier)) {
+    return json(res, 400, { error: "IMEI musí byť platné 15-miestne číslo." });
+  }
+  if (identifierType === "serial" && !/^[A-Za-z0-9-]{5,64}$/.test(identifier)) {
     return json(res, 400, { error: "Sériové číslo má neplatný formát." });
   }
-  if (!imei && !serialNumber) return json(res, 400, { error: "Zadajte IMEI alebo sériové číslo." });
+  if (req.body?.ownership_confirmed !== true) {
+    return json(res, 400, { error: "Potvrďte, že ste vlastníkom zariadenia alebo máte oprávnenie ho zaregistrovať." });
+  }
 
   try {
     const userResponse = await fetch(SUPABASE_URL + "/auth/v1/user", {
@@ -49,7 +55,7 @@ export default async function handler(req, res) {
     const user = await userResponse.json();
     if (!user?.id) return json(res, 401, { error: "Používateľa sa nepodarilo overiť." });
 
-    const insertResponse = await fetch(SUPABASE_URL + "/rest/v1/registered_devices", {
+    const insertResponse = await fetch(SUPABASE_URL + "/rest/v1/device_registrations", {
       method: "POST",
       headers: {
         apikey: SUPABASE_PUBLIC_KEY,
@@ -59,42 +65,21 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         user_id: user.id,
-        imei: imei || null,
-        serial_number: serialNumber || null,
-        model: model || null
+        identifier_type: identifierType,
+        device_identifier: identifier,
+        device_model: model || null,
+        ownership_confirmed: true,
+        status: "pending"
       })
     });
     const inserted = await insertResponse.json().catch(() => null);
-    if (insertResponse.status === 409) {
-      return json(res, 409, { error: "Toto zariadenie je už zaregistrované." });
-    }
     if (!insertResponse.ok) {
       const duplicate = /duplicate key|unique constraint/i.test(JSON.stringify(inserted));
       return json(res, duplicate ? 409 : 400, {
-        error: duplicate ? "Toto IMEI alebo sériové číslo je už zaregistrované." : "Registrácia zariadenia zlyhala. Skontrolujte, či bola SQL migrácia spustená."
+        error: duplicate ? "Toto zariadenie už máte zaregistrované." : "Registrácia zlyhala. Skontrolujte, či bola migrácia device-registrations.sql spustená."
       });
     }
-
-    const device = Array.isArray(inserted) ? inserted[0] : null;
-    if (device?.id) {
-      await fetch(SUPABASE_URL + "/rest/v1/device_registration_events", {
-        method: "POST",
-        headers: {
-          apikey: SUPABASE_PUBLIC_KEY,
-          Authorization: "Bearer " + accessToken,
-          "Content-Type": "application/json",
-          Prefer: "return=minimal"
-        },
-        body: JSON.stringify({
-          device_id: device.id,
-          user_id: user.id,
-          event_type: "registered",
-          details: { source: "customer_portal" }
-        })
-      });
-    }
-
-    return json(res, 201, { status: "registered", device });
+    return json(res, 201, { status: "registered", registration: Array.isArray(inserted) ? inserted[0] : null });
   } catch {
     return json(res, 502, { error: "Databáza je momentálne nedostupná." });
   }
