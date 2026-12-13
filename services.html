@@ -346,7 +346,7 @@ document.querySelector('#requestForm').addEventListener('submit', async event =>
         body: JSON.stringify({
           identifier_type: identifierType,
           device_identifier: deviceIdentifier,
-          device_model: payload.device_model,
+          device_model: document.querySelector('#model').value.trim() || null,
           order_id: savedOrder.id,
           ownership_confirmed: true
         })
