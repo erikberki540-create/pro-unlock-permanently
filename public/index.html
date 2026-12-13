@@ -1146,6 +1146,38 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
 </script>
 
 <style id="restore-original-hero">.hero{background-position:62% center!important;background-size:cover!important}.hero:after{display:none!important}@media(max-width:760px){.hero{min-height:345px!important;padding:40px 22px!important}.hero-copy{padding-bottom:0!important;max-width:560px!important}}</style>
+
+<script id="login-modal-fallback">
+(() => {
+  const open = (mode = 'login') => {
+    const modal = document.getElementById('authArea');
+    const login = document.getElementById('loginForm');
+    const signup = document.getElementById('signupPanel');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    if (mode === 'register') {
+      signup?.classList.remove('hidden');
+      login?.classList.add('hidden');
+    } else {
+      signup?.classList.add('hidden');
+      login?.classList.remove('hidden');
+    }
+  };
+  document.getElementById('showLoginBtn')?.addEventListener('click', () => open('login'), true);
+  document.getElementById('showRegisterBtn')?.addEventListener('click', () => open('register'), true);
+  const close = () => {
+    document.getElementById('authArea')?.classList.add('hidden');
+    document.body.style.overflow = '';
+  };
+  document.getElementById('closeAuthModal')?.addEventListener('click', close);
+  document.querySelectorAll('#authArea [data-close-auth]').forEach(el => el.addEventListener('click', close));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !document.getElementById('authArea')?.classList.contains('hidden')) close();
+  });
+})();
+</script>
+
 </body>
 </html>+Number(order.service_price||0).toFixed(2)+' USD');line('Status',orderStatusLabel(order.status));const timeline=document.createElement('div'),timelineTitle=document.createElement('h4');timelineTitle.textContent='Timeline';timeline.append(timelineTitle);const timelineLine=(label,value)=>{const p=document.createElement('p');p.textContent=label+'  '+value;timeline.append(p)};timelineLine('Submitted',displayDate(order.created_at));timelineLine('Replied','—');timelineLine('Processing',order.status==='processing'?'In progress':'—');customerOrderDetail.append(timeline);const inputs=document.createElement('div'),inputsTitle=document.createElement('h4');inputsTitle.textContent='Order Inputs';inputs.append(inputsTitle);const inputLabel=document.createElement('p'),inputValue=document.createElement('p'),strong=document.createElement('strong');strong.textContent='IMEI / Serial Number';inputLabel.append(strong);inputValue.textContent=order.device_identifier||'—';inputs.append(inputLabel,inputValue);if(order.device_model){const model=document.createElement('p');model.textContent='Device Model: '+order.device_model;inputs.append(model)}customerOrderDetail.append(inputs);const reply=document.createElement('div'),replyTitle=document.createElement('h4');replyTitle.textContent='Reply';const replyValue=document.createElement('p');replyValue.textContent='—';reply.append(replyTitle,replyValue);customerOrderDetail.append(reply);const note=document.createElement('p');note.className='muted';note.textContent=order.status==='cancelled'?'This order has been cancelled.':order.status==='completed'?'The administrator marked this order completed.':'Success means your order was successfully received and saved. The service result will appear in Reply when available.';customerOrderDetail.append(note)}
   async function loadCustomerOrders(){if(!supabase||!customerOrdersBox)return;customerOrdersBox.innerHTML='<tr><td colspan="6">Loading orders…</td></tr>';const {data:sessionData}=await supabase.auth.getSession();const session=sessionData?.session;if(!session){customerOrdersBox.innerHTML='<tr><td colspan="6">Please sign in to view your orders.</td></tr>';return}const {data,error}=await supabase.from('orders').select('id,service_name,service_price,device_identifier,device_model,notes,status,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false});if(error){customerOrdersBox.textContent='Could not load orders: '+error.message;return}const orders=data||[];customerOrdersBox.replaceChildren();if(!orders.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.className='muted';td.textContent='No orders submitted yet.';tr.append(td);customerOrdersBox.append(tr)}else orders.forEach(order=>{const tr=document.createElement('tr'),values=[orderStatusLabel(order.status),order.id.slice(0,8).toUpperCase(),order.service_name,'$'+Number(order.service_price||0).toFixed(2)+' USD',order.device_model||order.device_identifier,displayDate(order.created_at)];values.forEach((value,i)=>{const td=document.createElement('td');if(i===0)td.append(statusPill(order.status));else td.textContent=String(value??'');tr.append(td)});tr.tabIndex=0;tr.style.cursor='pointer';tr.addEventListener('click',()=>showCustomerOrderDetail(order));tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showCustomerOrderDetail(order)}});customerOrdersBox.append(tr)});const counts={pending:0,processing:0,completed:0,cancelled:0};orders.forEach(o=>{if(counts[o.status]!==undefined)counts[o.status]++});document.querySelector('#statReady').textContent=counts.pending;document.querySelector('#statProcessing').textContent=counts.processing;document.querySelector('#statSuccess').textContent=counts.completed;document.querySelector('#statCancelled').textContent=counts.cancelled;document.querySelector('#statTotal').textContent=orders.length}
