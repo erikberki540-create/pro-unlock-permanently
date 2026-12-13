@@ -7,6 +7,25 @@ function json(res, status, body) {
   return res.status(status).json(body);
 }
 
+function validImei(value) {
+  if (!/^\\d{15}$/.test(value)) return false;
+  let sum = 0;
+  for (let i = 0; i < 15; i++) {
+    let n = Number(value[i]);
+    if (i % 2 === 1) {
+      n *= 2;
+      if (n > 9) n -= 9;
+    }
+    sum += n;
+  }
+  return sum % 10 === 0;
+}
+
+function validIdentifier(type, value) {
+  if (type === "imei") return validImei(value);
+  return type === "serial" && /^[A-Za-z0-9-]{5,64}$/.test(value);
+}
+
 export default async function handler(req, res) {
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
@@ -16,10 +35,11 @@ export default async function handler(req, res) {
   const authorization = String(req.headers.authorization || "");
   const accessToken = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
   if (!accessToken) return json(res, 401, { error: "Prihláste sa." });
+
   const identifierType = String(req.query?.identifier_type || "").toLowerCase();
   const identifier = String(req.query?.device_identifier || "").trim();
-  if (!["imei", "serial"].includes(identifierType) || !identifier) {
-    return json(res, 400, { error: "Zadajte typ a identifikátor zariadenia." });
+  if (!["imei", "serial"].includes(identifierType) || !validIdentifier(identifierType, identifier)) {
+    return json(res, 400, { error: "Zadajte platný typ a identifikátor zariadenia." });
   }
 
   try {
@@ -34,7 +54,7 @@ export default async function handler(req, res) {
       select: "id,order_id,identifier_type,device_identifier,device_model,ownership_confirmed,status,created_at",
       user_id: "eq." + user.id,
       identifier_type: "eq." + identifierType,
-      device_identifier: "ilike." + identifier,
+      device_identifier: "eq." + identifier,
       limit: "1"
     });
     const registrationResponse = await fetch(SUPABASE_URL + "/rest/v1/device_registrations?" + params, {
@@ -48,7 +68,7 @@ export default async function handler(req, res) {
     const orderParams = new URLSearchParams({
       select: "id,service_name,status,created_at",
       user_id: "eq." + user.id,
-      device_identifier: "ilike." + registration.device_identifier,
+      device_identifier: "eq." + registration.device_identifier,
       status: "eq.completed",
       limit: "1"
     });
