@@ -189,17 +189,24 @@ async function loadDatabaseServices() {
     .order('created_at', { ascending: false });
 
   if (error) {
-    // Keep the built-in catalogue usable even if the optional database list fails.
     console.error('Could not load database services:', error.message);
   }
+
   for (const service of data || []) {
     const existingCard = cards.find(card => card.dataset.title === service.name);
     if (existingCard) {
-      // Attach the authoritative database record to an existing catalogue card.
       existingCard.serviceData = service;
       existingCard.dataset.dbServiceId = service.id;
       const existingPrice = existingCard.querySelector('.price');
-      if (existingPrice) existingPrice.textContent = '
+      if (existingPrice) {
+        existingPrice.textContent = Number.isFinite(Number(service.price))
+          ? '$' + Number(service.price).toFixed(2) + ' USD'
+          : 'Price on request';
+      }
+      continue;
+    }
+
+    const card = document.createElement('article');
     card.className = 'card';
     card.dataset.category = 'imei';
     card.dataset.title = service.name;
@@ -214,6 +221,7 @@ async function loadDatabaseServices() {
       image.style.cssText = 'width:100%;height:145px;object-fit:cover;border-radius:10px;margin-bottom:12px';
       card.append(image);
     }
+
     const meta = document.createElement('div');
     meta.className = 'meta';
     const tag = document.createElement('span');
@@ -241,6 +249,7 @@ async function loadDatabaseServices() {
     cards.push(card);
     attachCard(card);
   }
+
   filter();
 
   const requestedService = new URLSearchParams(window.location.search).get('service');
