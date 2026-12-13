@@ -293,6 +293,11 @@ document.querySelector('#requestForm').addEventListener('submit', async event =>
     message.textContent = 'Vyplň IMEI alebo sériové číslo.';
     return;
   }
+  const ownershipConfirmed = window.confirm('Potvrdzujem, že som vlastníkom tohto zariadenia alebo mám oprávnenie ho zaregistrovať. Pokračovať?');
+  if (!ownershipConfirmed) {
+    message.textContent = 'Registrácia zariadenia bola zrušená. Objednávku môžeš odoslať po potvrdení oprávnenia.';
+    return;
+  }
 
   // Static catalogue cards do not have a database service ID, so take their
   // displayed price from the card. Database-backed cards use the exact DB price.
@@ -334,9 +339,34 @@ document.querySelector('#requestForm').addEventListener('submit', async event =>
       return;
     }
 
+    let registrationMessage = 'Zariadenie sa nepodarilo zaregistrovať automaticky. Kontaktuj podporu.';
+    try {
+      const identifierType = /^\\d{15}$/.test(deviceIdentifier) ? 'imei' : 'serial';
+      const registrationResponse = await fetch('/api/devices/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + session.access_token
+        },
+        body: JSON.stringify({
+          identifier_type: identifierType,
+          device_identifier: deviceIdentifier,
+          device_model: payload.device_model,
+          order_id: savedOrder.id,
+          ownership_confirmed: true
+        })
+      });
+      const registrationResult = await registrationResponse.json().catch(() => ({}));
+      registrationMessage = registrationResponse.ok
+        ? (registrationResult.status === 'already_registered' ? 'Zariadenie už bolo zaregistrované.' : 'Zariadenie bolo automaticky zaregistrované.')
+        : (registrationResult.error || registrationMessage);
+    } catch (registrationError) {
+      console.error('Device registration failed:', registrationError);
+    }
+
     message.replaceChildren();
     const confirmation = document.createElement('span');
-    confirmation.textContent = 'Objednávka bola uložená do tvojho účtu. ';
+    confirmation.textContent = 'Objednávka bola uložená do tvojho účtu. ' + registrationMessage + ' ';
     const historyLink = document.createElement('a');
     historyLink.href = '/index.html#historyPage';
     historyLink.textContent = 'Otvoriť Order History';
