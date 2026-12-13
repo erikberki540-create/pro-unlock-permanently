@@ -293,50 +293,90 @@ document.querySelector('#requestForm').addEventListener('submit', async event =>
     message.textContent = 'Vyplň IMEI alebo sériové číslo.';
     return;
   }
+  if (/^\\d{15}$/.test(deviceIdentifier)) {
+    let checksum = 0;
+    for (let i = 0; i < deviceIdentifier.length; i++) {
+      let digit = Number(deviceIdentifier[i]);
+      if (i % 2 === 1) { digit *= 2; if (digit > 9) digit -= 9; }
+      checksum += digit;
+    }
+    if (checksum % 10 !== 0) {
+      message.textContent = 'IMEI nie je platné. Skontroluj všetkých 15 číslic.';
+      return;
+    }
+  } else if (!/^[A-Za-z0-9-]{5,64}$/.test(deviceIdentifier)) {
+    message.textContent = 'Zadaj platné sériové číslo (5 až 64 znakov) alebo platné 15-miestne IMEI.';
+    return;
+  }
+  const ownershipConfirmed = window.confirm('Potvrdzujem, že som vlastníkom tohto zariadenia alebo mám oprávnenie ho zaregistrovať. Pokračovať?');
+  if (!ownershipConfirmed) {
+    message.textContent = 'Registrácia zariadenia bola zrušená. Objednávku môžeš odoslať po potvrdení oprávnenia.';
+    return;
+  }
 
-  // Static catalogue cards do not have a database service ID, so take their
-  // displayed price from the card. Database-backed cards use the exact DB price.
-  const visiblePrice = document.querySelector('#detailPrice').textContent || '';
-  const priceMatch = visiblePrice.replace(/,/g, '').match(/\$\s*(\d+(?:\.\d{1,2})?)/);
-  const servicePrice = selectedService?.price != null
-    ? Number(selectedService.price)
-    : (priceMatch ? Number(priceMatch[1]) : 0);
-
-  const payload = {
-    user_id: session.user.id,
-    service_id: selectedService?.id ? String(selectedService.id) : null,
-    service_name: selectedService?.name || document.querySelector('#detailTitle').textContent.trim(),
-    service_price: Number.isFinite(servicePrice) && servicePrice >= 0 ? servicePrice : 0,
-    device_identifier: deviceIdentifier,
-    device_model: document.querySelector('#model').value.trim() || null,
-    notes: document.querySelector('#notes').value.trim() || null,
-    status: 'pending'
-  };
+  // Secure checkout requires a real active service row so the server controls the price.
+  if (!selectedService?.id) {
+    message.textContent = 'Túto položku zatiaľ nie je možné objednať cez zabezpečený checkout. Vyber službu, ktorá je aktívna v databáze, alebo kontaktuj podporu.';
+    return;
+  }
 
   const submitButton = document.querySelector('#requestForm button[type="submit"]');
   const originalButtonText = submitButton.textContent;
   submitButton.disabled = true;
-  submitButton.textContent = 'SAVING ORDER…';
+  submitButton.textContent = 'CHECKING BALANCE…';
   try {
-    const { data: savedOrder, error } = await supabase
-      .from('orders')
-      .insert(payload)
-      .select('id,created_at')
-      .single();
+    const { data: savedOrderId, error } = await supabase.rpc('place_order_with_wallet', {
+      p_service_id: String(selectedService.id),
+      p_device_identifier: deviceIdentifier,
+      p_device_model: document.querySelector('#model').value.trim() || null,
+      p_notes: document.querySelector('#notes').value.trim() || null
+    });
 
     if (error) {
-      message.textContent = 'Objednávka sa neuložila: ' + error.message +
-        ' | Skontroluj, či je v Supabase spustený súbor supabase/orders-and-service-policies.sql.';
+      const errorMessage = String(error.message || '');
+      if (errorMessage.includes('INSUFFICIENT_BALANCE')) {
+        message.textContent = 'Nedostatočný zostatok. Najprv si pridaj kredit do účtu.';
+      } else if (errorMessage.includes('SERVICE_NOT_AVAILABLE')) {
+        message.textContent = 'Táto služba už nie je dostupná. Obnov stránku a vyber inú službu.';
+      } else {
+        message.textContent = 'Objednávka sa neuložila: ' + errorMessage;
+      }
       return;
     }
-    if (!savedOrder?.id) {
+    const savedOrder = { id: savedOrderId };
+    if (!savedOrder.id) {
       message.textContent = 'Supabase nepotvrdil uloženie objednávky. Skús to znova.';
       return;
     }
 
+    let registrationMessage = 'Zariadenie sa nepodarilo zaregistrovať automaticky. Kontaktuj podporu.';
+    try {
+      const identifierType = /^\d{15}$/.test(deviceIdentifier) ? 'imei' : 'serial';
+      const registrationResponse = await fetch('/api/devices/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + session.access_token
+        },
+        body: JSON.stringify({
+          identifier_type: identifierType,
+          device_identifier: deviceIdentifier,
+          device_model: document.querySelector('#model').value.trim() || null,
+          order_id: savedOrder.id,
+          ownership_confirmed: true
+        })
+      });
+      const registrationResult = await registrationResponse.json().catch(() => ({}));
+      registrationMessage = registrationResponse.ok
+        ? (registrationResult.status === 'already_registered' ? 'Zariadenie už bolo zaregistrované.' : 'Zariadenie bolo automaticky zaregistrované.')
+        : (registrationResult.error || registrationMessage);
+    } catch (registrationError) {
+      console.error('Device registration failed:', registrationError);
+    }
+
     message.replaceChildren();
     const confirmation = document.createElement('span');
-    confirmation.textContent = 'Objednávka bola uložená do tvojho účtu. ';
+    confirmation.textContent = 'Objednávka bola uložená do tvojho účtu. ' + registrationMessage + ' ';
     const historyLink = document.createElement('a');
     historyLink.href = '/index.html#historyPage';
     historyLink.textContent = 'Otvoriť Order History';
