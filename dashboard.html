@@ -1264,7 +1264,7 @@ body.route-page #accountArea > .top{margin-bottom:18px}
             .order('created_at', { ascending: false })
             .limit(1);
           if (!lookupError && savedOrders?.[0]?.id) {
-            const identifierType = /^\\d{15}$/.test(identifier) ? 'imei' : 'serial';
+            const identifierType = /^\d{15}$/.test(identifier) ? 'imei' : 'serial';
             const registrationResponse = await fetch('/api/devices/register', {
               method: 'POST',
               headers: {
