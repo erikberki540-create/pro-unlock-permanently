@@ -16,10 +16,11 @@ export default async function handler(req, res) {
   const authorization = String(req.headers.authorization || "");
   const accessToken = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
   if (!accessToken) return json(res, 401, { error: "Prihláste sa." });
-
-  const imei = String(req.query?.imei || "").replace(/\s+/g, "");
-  const serialNumber = String(req.query?.serial_number || "").trim();
-  if (!imei && !serialNumber) return json(res, 400, { error: "Zadajte IMEI alebo sériové číslo." });
+  const identifierType = String(req.query?.identifier_type || "").toLowerCase();
+  const identifier = String(req.query?.device_identifier || "").trim();
+  if (!["imei", "serial"].includes(identifierType) || !identifier) {
+    return json(res, 400, { error: "Zadajte typ a identifikátor zariadenia." });
+  }
 
   try {
     const userResponse = await fetch(SUPABASE_URL + "/auth/v1/user", {
@@ -30,44 +31,40 @@ export default async function handler(req, res) {
     if (!user?.id) return json(res, 401, { error: "Používateľa sa nepodarilo overiť." });
 
     const params = new URLSearchParams({
-      select: "id,imei,serial_number,model,created_at",
+      select: "id,order_id,identifier_type,device_identifier,device_model,ownership_confirmed,status,created_at",
       user_id: "eq." + user.id,
+      identifier_type: "eq." + identifierType,
+      device_identifier: "ilike." + identifier,
       limit: "1"
     });
-    if (imei) params.set("imei", "eq." + imei);
-    else params.set("serial_number", "ilike." + serialNumber);
-
-    const deviceResponse = await fetch(SUPABASE_URL + "/rest/v1/registered_devices?" + params, {
+    const registrationResponse = await fetch(SUPABASE_URL + "/rest/v1/device_registrations?" + params, {
       headers: { apikey: SUPABASE_PUBLIC_KEY, Authorization: "Bearer " + accessToken }
     });
-    if (!deviceResponse.ok) return json(res, 502, { error: "Nepodarilo sa overiť registráciu zariadenia." });
-    const devices = await deviceResponse.json();
-    const device = devices?.[0];
-    if (!device) return json(res, 404, { status: "not_registered", authorized: false });
+    if (!registrationResponse.ok) return json(res, 502, { error: "Nepodarilo sa overiť registráciu." });
+    const registrations = await registrationResponse.json();
+    const registration = registrations?.[0];
+    if (!registration) return json(res, 404, { status: "not_registered", registered: false, authorized: false });
 
-    const identifiers = [device.imei, device.serial_number].filter(Boolean);
-    let completedOrder = null;
-    for (const identifier of identifiers) {
-      const orderParams = new URLSearchParams({
-        select: "id,service_name,status,created_at",
-        user_id: "eq." + user.id,
-        device_identifier: "eq." + identifier,
-        status: "eq.completed",
-        limit: "1"
-      });
-      const orderResponse = await fetch(SUPABASE_URL + "/rest/v1/orders?" + orderParams, {
-        headers: { apikey: SUPABASE_PUBLIC_KEY, Authorization: "Bearer " + accessToken }
-      });
-      if (!orderResponse.ok) return json(res, 502, { error: "Nepodarilo sa overiť objednávku." });
-      const orders = await orderResponse.json();
-      if (orders?.[0]) { completedOrder = orders[0]; break; }
-    }
+    const orderParams = new URLSearchParams({
+      select: "id,service_name,status,created_at",
+      user_id: "eq." + user.id,
+      device_identifier: "ilike." + registration.device_identifier,
+      status: "eq.completed",
+      limit: "1"
+    });
+    const orderResponse = await fetch(SUPABASE_URL + "/rest/v1/orders?" + orderParams, {
+      headers: { apikey: SUPABASE_PUBLIC_KEY, Authorization: "Bearer " + accessToken }
+    });
+    if (!orderResponse.ok) return json(res, 502, { error: "Nepodarilo sa overiť objednávku." });
+    const orders = await orderResponse.json();
+    const completedOrder = orders?.[0] || null;
+    const authorized = registration.ownership_confirmed === true && Boolean(completedOrder);
 
     return json(res, 200, {
-      status: completedOrder ? "authorized" : "registered",
+      status: authorized ? "authorized" : registration.status,
       registered: true,
-      authorized: Boolean(completedOrder),
-      device,
+      authorized,
+      registration,
       order: completedOrder
     });
   } catch {
