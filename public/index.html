@@ -51,6 +51,7 @@
   .auth-check input{accent-color:#7735df}
   .auth-text-button,.auth-switch button{width:auto;padding:0;border:0;background:transparent;color:#7534db;font:inherit;font-weight:700;cursor:pointer}
   .auth-text-button{font-size:12px}
+  .auth-feedback{display:none;margin:10px 0;padding:10px 12px;border-radius:9px;background:#fff0f0;color:#a21d32;font-size:12px;line-height:1.45;overflow-wrap:anywhere}.auth-feedback.visible{display:block}.auth-feedback.success{background:#eafaf1;color:#176b3a}
   .auth-submit{width:100%;height:48px;border:0;border-radius:11px;background:linear-gradient(100deg,#6524d7,#963cff);color:#fff;font-size:14px;font-weight:800;cursor:pointer}
   .auth-or{display:flex;align-items:center;gap:12px;color:#a1a1ae;font-size:11px;margin:9px 0}
   .auth-or:before,.auth-or:after{content:"";height:1px;background:#e8e7ee;flex:1}
@@ -314,6 +315,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
         <div class="auth-brand">PRO UNLOCK <span>PERMANENTLY</span></div>
         <h2 id="authModalTitle">Welcome back</h2>
         <p class="auth-subtitle" id="authSubtitle">Sign in to continue to your account</p>
+        <p id="authFeedback" class="auth-feedback" role="status" aria-live="polite"></p>
         <form id="loginForm" class="auth-form">
           <label for="loginEmail">Email address</label><input id="loginEmail" type="email" placeholder="Enter your email" required autocomplete="email">
           <label for="loginPassword">Password</label>
@@ -435,7 +437,16 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
   const SUPABASE_ANON_KEY = 'sb_publishable_0hS-u5WjcCu5vfzOQn0TyA_M4BcHaNy';
 
   const statusEl = document.querySelector('#status');
-  const say = (message, error=false) => { statusEl.textContent = message; statusEl.style.color = error ? '#ff9b9b' : '#65e6b2'; };
+  const say = (message, error=false) => {
+    statusEl.textContent = message;
+    statusEl.style.color = error ? '#ff9b9b' : '#65e6b2';
+    const feedback = document.querySelector('#authFeedback');
+    if (feedback && !document.querySelector('#authArea')?.classList.contains('hidden')) {
+      feedback.textContent = message;
+      feedback.classList.add('visible');
+      feedback.classList.toggle('success', !error);
+    }
+  };
   const configured = !SUPABASE_URL.startsWith('PASTE_') && !SUPABASE_ANON_KEY.startsWith('PASTE_');
   if (!configured) {
     say('Setup required: add your Supabase Project URL and publishable/anon key in index.html.', true);
@@ -747,8 +758,10 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
       say('Login unavailable: Supabase could not be initialized. Please refresh the page.', true);
       return;
     }
+    const feedback = document.querySelector('#authFeedback');
+    if (feedback) { feedback.textContent = 'Signing in…'; feedback.classList.add('visible'); feedback.classList.remove('success'); }
     const submitButton = document.querySelector('#loginForm .auth-submit');
-    if (submitButton) submitButton.disabled = true;
+    if (submitButton) { submitButton.disabled = true; submitButton.textContent = 'Signing in…'; }
     try {
       const { error } = await supabase.auth.signInWithPassword({
         email: document.querySelector('#loginEmail').value.trim(),
@@ -763,7 +776,7 @@ button,.public-action{background:linear-gradient(100deg,#8c35ff,#4d16c7)}
     } catch (error) {
       say(error?.message || 'Login failed. Please try again.', true);
     } finally {
-      if (submitButton) submitButton.disabled = false;
+      if (submitButton) { submitButton.disabled = false; submitButton.textContent = 'Log In'; }
     }
   });
 
